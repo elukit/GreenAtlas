@@ -41,7 +41,7 @@ SMVDU Green Atlas is built as a **static, zero-build Progressive Web Application
 
 1. **Fork and Clone the Repository:**
    ```bash
-   git clone [https://github.com/ekakaul/GreenAtlas.git](https://github.com/ekakaul/GreenAtlas.git)
+   git clone https://github.com/elukit/GreenAtlas.git
    cd GreenAtlas
    ```
 

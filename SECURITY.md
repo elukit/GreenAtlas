@@ -14,9 +14,9 @@ If you identify a security vulnerability (such as Cross-Site Scripting, Content 
 
 1. **Do not open a public issue.** Please report the finding privately to prevent exploitation.
 2. Contact the maintainer directly via **GitHub Private Vulnerability Reporting**:
-   - Go to the repository's **Security** tab (`https://github.com/ekakaul/GreenAtlas/security`).
+   - Go to the repository's **Security** tab (`https://github.com/elukit/GreenAtlas/security`).
    - Click **Report a vulnerability** to submit an advisory draft.
-   - Alternatively, reach out via the contact details listed on the maintainer's GitHub profile (`https://github.com/ekakaul`).
+   - Alternatively, reach out via the contact details listed on the maintainer's GitHub profile (`https://github.com/elukit`).
 
 ### Please include in your report:
 - A clear description of the vulnerability.

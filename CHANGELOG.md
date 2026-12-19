@@ -15,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Service Worker Cache Bump (`v3.2.0`):** Updated `sw.js` cache namespaces (`smvdu-green-atlas-v3.2.0` and `smvdu-green-atlas-gis-tiles-v3.2.0`) so returning PWA clients automatically purge stale `v3.1.5` assets and fetch the updated database scripts and stylesheets.
 
 ### Fixed
-- **QR Deep-Link Resolution in Local & Tauri Environments (`js/database.js`):** Resolved `localhost`, `127.0.0.1`, `tauri.localhost`, `tauri:`, and `file:` origins to the public GitHub Pages base URL (`https://ekakaul.github.io/GreenAtlas/`) so generated specimen QR codes and printable plaques always point to a scannable public link.
+- **QR Deep-Link Resolution in Local & Tauri Environments (`js/database.js`):** Resolved `localhost`, `127.0.0.1`, `tauri.localhost`, `tauri:`, and `file:` origins to the public GitHub Pages base URL (`https://elukit.github.io/GreenAtlas/`) so generated specimen QR codes and printable plaques always point to a scannable public link.
 - **Offline QR Download Fallback (`js/database.js`):** Prevented blocked `window.open(..., '_blank')` popup attempts inside Tauri desktop and mobile WebViews when remote QR image fallback downloads fail, displaying an inline offline status message instead.
 - **Stylesheet Deduplication & Print Orientation (`css/database.css`):** Removed duplicate `.hazard-unknown` and `.qr-frame img` CSS declarations already defined in `style.css` and aligned plaque print engine documentation with the `6in x 4in` landscape plate layout.
 
@@ -29,7 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 - **Service Worker Cache Hardening (`v3.1.5`)**: Upgraded `sw.js` (`smvdu-green-atlas-v3.1.5`) to fetch app-shell and CDN assets with `cache: 'no-cache'` during installation, added LRU tile trimming (`500` tile cap) for ArcGIS basemaps, and enabled query-safe navigation fallback (`ignoreSearch: true`) for offline QR deep links.
-- **Documentation & Repository Metadata**: Updated `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, and `.gitignore` for `v3.1.5` and the `ekakaul/GreenAtlas` repository path.
+- **Documentation & Repository Metadata**: Updated `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, and `.gitignore` for `v3.1.5` and the `elukit/GreenAtlas` repository path.
 
 ### Fixed
 - **Strict Toxicity Fallback Normalization**: Updated `normalizeStoredToxicity()` so unassessed or unrecognized toxicity strings resolve consistently to `Unknown / Not assessed` across `js/data.js`, `js/database.js`, `js/maps-core.js`, `js/maps-controls.js`, and `js/safety.js`.

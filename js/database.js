@@ -492,12 +492,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (/^(localhost|127\.0\.0\.1|tauri\.localhost)$/i.test(window.location.hostname) ||
             window.location.protocol === 'tauri:' ||
             window.location.protocol === 'file:') {
-            return 'https://ekakaul.github.io/GreenAtlas/';
+            return 'https://elukit.github.io/GreenAtlas/';
         }
         if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
             return new URL('./', window.location.href).href;
         }
-        return 'https://ekakaul.github.io/GreenAtlas/';
+        return 'https://elukit.github.io/GreenAtlas/';
     }
 
     function getSpecimenDeepLink(id) {

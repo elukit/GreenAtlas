@@ -2,9 +2,9 @@
 
 > **Identify • Document • Map • Connect**
 
-[![Release](https://img.shields.io/badge/Release-v3.2.0-10b981.svg)](https://github.com/ekakaul/GreenAtlas/releases/tag/v3.2.0)
-[![Live Portal](https://img.shields.io/badge/Live%20Portal-GitHub%20Pages-1e4620.svg)](https://ekakaul.github.io/GreenAtlas/)
-[![Desktop](https://img.shields.io/badge/Desktop-Windows%20x64%20%7C%20x86%20%7C%20ARM64-0284c7.svg)](https://github.com/ekakaul/GreenAtlas/releases/tag/v3.2.0)
+[![Release](https://img.shields.io/badge/Release-v3.2.0-10b981.svg)](https://github.com/elukit/GreenAtlas/releases/tag/v3.2.0)
+[![Live Portal](https://img.shields.io/badge/Live%20Portal-GitHub%20Pages-1e4620.svg)](https://elukit.github.io/GreenAtlas/)
+[![Desktop](https://img.shields.io/badge/Desktop-Windows%20x64%20%7C%20x86%20%7C%20ARM64-0284c7.svg)](https://github.com/elukit/GreenAtlas/releases/tag/v3.2.0)
 [![Architecture](https://img.shields.io/badge/Architecture-Static%20PWA%20%2B%20Tauri%20v2-b5835a.svg)](#-tech-stack--architecture)
 [![License](https://img.shields.io/badge/License-GPLv3-6b7280.svg)](LICENSE)
 
@@ -14,8 +14,8 @@
 
 ## 🌐 Live Portal & Desktop Downloads
 
-* **Web Application (PWA):** [ekakaul.github.io/GreenAtlas](https://ekakaul.github.io/GreenAtlas/)
-* **Windows Desktop Installers (`v3.2.0`):** Available on the [GitHub Releases](https://github.com/ekakaul/GreenAtlas/releases/tag/v3.2.0) page:
+* **Web Application (PWA):** [elukit.github.io/GreenAtlas](https://elukit.github.io/GreenAtlas/)
+* **Windows Desktop Installers (`v3.2.0`):** Available on the [GitHub Releases](https://github.com/elukit/GreenAtlas/releases/tag/v3.2.0) page:
   * **Windows 64-bit (`x64` — Intel/AMD):** `SMVDU Green Atlas_3.2.0_x64-setup.exe` (NSIS) or `SMVDU Green Atlas_3.2.0_x64_en-US.msi`
   * **Windows 32-bit (`x86`):** `SMVDU Green Atlas_3.2.0_x86-setup.exe` (NSIS) or `SMVDU Green Atlas_3.2.0_x86_en-US.msi`
   * **Windows ARM64 (Snapdragon):** `SMVDU Green Atlas_3.2.0_arm64-setup.exe`
