@@ -15,7 +15,7 @@ const VERSION = '3.4.0';
 /* Bump when shell assets change without an app-version change, so returning
    clients purge stale scripts instead of mixing an old js/data.js with a new
    js/data-sync.js. */
-const CACHE_REVISION = '2';
+const CACHE_REVISION = '3';
 const CACHE_NAME = `smvdu-green-atlas-v${VERSION}-r${CACHE_REVISION}`;
 /* The offline map pack keeps a stable, unversioned name on purpose: its
    contents are provider imagery, not app code, so an app update must never
@@ -73,6 +73,11 @@ const APP_SHELL = [
     './vendor/fonts/jetbrains-mono.woff2',
     './vendor/fonts/playfair-display.woff2',
     './vendor/fonts/playfair-display-italic.woff2',
+    './vendor/leaflet/images/layers.png',
+    './vendor/leaflet/images/layers-2x.png',
+    './vendor/leaflet/images/marker-icon.png',
+    './vendor/leaflet/images/marker-icon-2x.png',
+    './vendor/leaflet/images/marker-shadow.png',
     './icons/favicon-32x32.png',
     './icons/icon.svg',
     './icons/icon-192x192.png',
@@ -194,7 +199,7 @@ self.addEventListener('fetch', (event) => {
                     const networkTile = await fetch(request);
                     if (networkTile && (networkTile.ok || networkTile.type === 'opaque')) {
                         await tileCache.put(request, networkTile.clone());
-                        trimTileCache(tileCache).catch(() => {});
+                        await trimTileCache(tileCache).catch(() => {});
                         pingClients('atlas:tile-online');
                     }
                     return networkTile;
