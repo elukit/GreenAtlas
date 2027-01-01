@@ -4,20 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-qniwu46ODIC4rO19xw/cZGBTXKro7w2Y8PqLPO2aABE=' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https://server.arcgisonline.com https://unpkg.com https://cdnjs.cloudflare.com https://api.qrserver.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' data: blob: https://fonts.googleapis.com https://fonts.gstatic.com https://server.arcgisonline.com https://api.qrserver.com; worker-src 'self'; manifest-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://tile.opentopomap.org https://*.tile.opentopomap.org https://server.arcgisonline.com; font-src 'self' data:; connect-src 'self' data: blob: https://tile.openstreetmap.org https://tile.opentopomap.org https://*.tile.opentopomap.org https://server.arcgisonline.com https://api.github.com https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'">
     <title>Sustainability &amp; Ecological Audit — SMVDU Green Atlas</title>
 
-    <!-- Instant Theme Loader: Place this BEFORE your CSS links -->
-    <script>
-        (function() {
-            var saved = localStorage.getItem('smvdu_floris_theme');
-            var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            document.documentElement.setAttribute('data-theme', theme);
-        })();
-    </script>
+    <!-- First-paint preferences (theme + motion). External file so the CSP can stay script-src 'self'. -->
+    <script src="js/theme-init.js"></script>
+
+<!-- Startup loading screen: styled before the first paint, lifted once the catalogue is ready. -->
+<link rel="stylesheet" href="css/boot.css">
+<script src="js/boot.js"></script>
 
     <meta name="description" content="Catalogued flora metrics, ecological sector composition, survey schedule, and documented data limitations for the SMVDU Green Atlas.">
     <meta name="theme-color" content="#1e4620">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="manifest.json">
@@ -25,15 +24,14 @@
     <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
     <link rel="apple-touch-icon" href="icons/icon-192x192.png">
 
-    <!-- Typography & Iconography -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <!-- Typography & icons — self-hosted (no Google Fonts / Font Awesome CDN requests) -->
+    <link rel="stylesheet" href="css/fonts.css">
+    <link rel="stylesheet" href="css/icons.css">
 
     <!-- Master CSS & Research-Specific CSS -->
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/research.css">
+    <link rel="stylesheet" href="css/settings.css">
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -52,8 +50,8 @@
             </a>
 
             <!-- Theme Toggle Button -->
-            <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="Toggle Light/Dark Mode" title="Toggle Light/Dark Mode">
-                <i class="fa-solid fa-moon" id="themeIcon"></i>
+            <button type="button" id="settingsBtn" class="theme-toggle-btn" aria-label="Open settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsModal">
+                <i class="fa-solid fa-gear"></i>
             </button>
         </div>
 
@@ -65,6 +63,7 @@
                 <li><a href="maps.html"><i class="fa-solid fa-map-location-dot"></i> Vegetation Maps</a></li>
                 <li><a href="research.html" class="active" aria-current="page"><i class="fa-solid fa-seedling"></i> Sustainability &amp; Audit</a></li>
                 <li><a href="safety.html"><i class="fa-solid fa-shield-halved"></i> Toxicity &amp; Safety</a></li>
+                <li><a href="download.html"><i class="fa-solid fa-download"></i> Download App</a></li>
             </ul>
         </nav>
     </header>
@@ -125,7 +124,7 @@
         <article class="audit-narrative-card">
             <h2><i class="fa-solid fa-microscope" aria-hidden="true"></i> Ecological Sampling Methodology</h2>
             <p>The catalogue records presence data: botanical and common names, family, habit, sector assignment, coordinates where supplied, elevation tags where supplied, toxicity notes and a per-record taxon verification flag. It is not an abundance survey, and these records cannot support a Shannon&ndash;Wiener diversity index or a carbon-stock estimate on their own.</p>
-            <p>The mapped records carry supplied elevation tags spanning <strong id="research-elevation-range">not recorded</strong>; this is the range of those tags, not an independently surveyed elevation gradient. Sector polygons and areas shown on the Maps page are working approximations derived from supplied sector extents, not surveyed boundaries.</p>
+            <p>The mapped records carry supplied elevation tags spanning <strong id="research-elevation-range">not recorded</strong>; this is the range of those tags, not an independently surveyed elevation gradient. The campus outline shown on the Maps page is the official OpenStreetMap boundary (way 304758845); the four ecological sectors are a working partition of that outline used to group records, not surveyed ecological boundaries.</p>
             <div class="methodology-pills">
                 <span class="method-pill"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Presence records, not abundance surveys</span>
                 <span class="method-pill"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> WGS84 coordinates where supplied</span>
@@ -308,7 +307,7 @@
                 </button>
             </div>
             <div class="citation-text" id="citationContent">
-                Kaul, E. (2026). <em>SMVDU Green Atlas: Campus Vascular Flora &amp; Spatial Microclimate Stratification</em>. Department of Design Your Degree, Shri Mata Vaishno Devi University, Kakryal, Katra, J&amp;K, India. Dataset Version 1.0.
+                Kaul, E. (2026). <em>SMVDU Green Atlas: Campus Vascular Flora &amp; Spatial Microclimate Stratification</em>. Department of Design Your Degree, Shri Mata Vaishno Devi University, Kakryal, Katra, J&amp;K, India. Dataset Version 3.5.0.
             </div>
             <span id="copyStatus" class="sr-only" role="status" aria-live="polite"></span>
         </div>
@@ -333,6 +332,7 @@
                     <li><a href="maps.html">Vegetation Maps</a></li>
                     <li><a href="research.html">Sustainability &amp; Audit</a></li>
                     <li><a href="safety.html">Toxicity &amp; Safety</a></li>
+                    <li><a href="download.html">Download App</a></li>
                 </ul>
             </div>
             <div class="footer-col">
@@ -345,6 +345,10 @@
     <!-- Global Scripts -->
     <script src="js/data.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/settings.js"></script>
+<script src="js/data-sync.js"></script>
+    <script src="js/app-update.js"></script>
+<script src="js/maps-offline.js"></script>
     <script src="js/research.js"></script>
 </body>
 </html>

@@ -1,22 +1,35 @@
-# Operating System Metadata
+# ─── Operating system & editor cruft ───────────────────────────────
 .DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
 Thumbs.db
 desktop.ini
-
-# Editors & IDEs
-.vscode/
-.idea/
 *.swp
-*.swo
 *~
+.idea/
+.vscode/
+*.code-workspace
 
-# Logs & Temporary Exports
-*.log
+# ─── Studio / agent tooling ────────────────────────────────────────
+.mariana/
+
+# ─── Python tooling (local preview servers, scripts) ───────────────
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+venv/
+env/
+
+# ─── Node / Tauri desktop app (ga-app/) ────────────────────────────
+node_modules/
+ga-app/dist/
+ga-app/release/
+ga-app/src-tauri/target/
+ga-app/src-tauri/gen/schemas/
 npm-debug.log*
-*.tmp
-*.bak
+yarn-error.log*
+
+# ─── Signing material — never commit update keys or env files ──────
+*.key
+*.key.pub
+.env
+.env.*

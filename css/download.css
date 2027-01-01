@@ -1,0 +1,334 @@
+/* =========================================================
+   SMVDU GREEN ATLAS: DOWNLOAD CENTER STYLESHEET (css/download.css)
+   Desktop installers (Windows x86 / x64 / ARM64, Linux deb / rpm /
+   AppImage), release asset list and browser-install (PWA) panel.
+   ========================================================= */
+
+/* --- Desktop / Browser Context Banner --- */
+.dl-context-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.75rem;
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--primary);
+    border-radius: 8px;
+    background: var(--bg-secondary);
+}
+
+.dl-context-banner i {
+    color: var(--primary);
+    font-size: 1.15rem;
+    margin-top: 0.15rem;
+}
+
+[data-theme="dark"] .dl-context-banner i {
+    color: #4ade80;
+}
+
+.dl-context-banner h2 {
+    font-size: 1rem;
+    color: var(--text-heading);
+    margin-bottom: 0.3rem;
+}
+
+.dl-context-banner p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* --- Primary Call-To-Action Row --- */
+.dl-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 2rem;
+}
+
+.dl-cta-note {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    letter-spacing: 0.4px;
+}
+
+/* --- Platform Card Grid --- */
+.dl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.4rem;
+    margin-bottom: 2.25rem;
+}
+
+.dl-card {
+    background: var(--surface);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 1.4rem 1.35rem;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.dl-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.dl-card-head {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.dl-os-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: var(--primary-muted);
+    color: var(--primary);
+    font-size: 1.15rem;
+}
+
+[data-theme="dark"] .dl-os-icon {
+    color: #4ade80;
+}
+
+.dl-card-head h3 {
+    font-size: 1.08rem;
+    color: var(--text-heading);
+    line-height: 1.25;
+}
+
+.dl-card-head .dl-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+}
+
+.dl-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.dl-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    line-height: 1.55;
+}
+
+.dl-list li i {
+    color: var(--text-success);
+    font-size: 0.82rem;
+    margin-top: 0.28rem;
+}
+
+.dl-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: auto;
+    padding-top: 0.35rem;
+}
+
+.dl-btn-row .btn-action {
+    font-size: 0.8rem;
+    padding: 0.55rem 0.95rem;
+}
+
+/* --- Release Asset Table (populated from the GitHub API) --- */
+.dl-assets-panel {
+    background: var(--surface);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 1.35rem 1.4rem;
+    margin-bottom: 2.25rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.dl-assets-panel h2 {
+    font-size: 1.15rem;
+    color: var(--text-heading);
+    margin-bottom: 0.35rem;
+}
+
+.dl-assets-panel > p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.dl-asset-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    padding: 0.65rem 0.85rem;
+    border: 1px dashed var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-secondary);
+}
+
+.dl-asset-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 0.7rem;
+}
+
+.dl-asset-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-secondary);
+}
+
+.dl-asset-row:hover {
+    background: var(--bg-hover);
+}
+
+.dl-asset-meta {
+    min-width: 0;
+}
+
+.dl-asset-name {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    overflow-wrap: anywhere;
+}
+
+.dl-asset-size {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.dl-asset-row a {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: #ffffff;
+    background: var(--primary);
+    border-radius: 5px;
+    padding: 0.45rem 0.75rem;
+    transition: background 0.2s ease;
+}
+
+.dl-asset-row a:hover {
+    background: var(--primary-light);
+}
+
+/* --- Install Steps --- */
+.dl-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.1rem;
+    margin-bottom: 2rem;
+}
+
+.dl-step {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1.05rem 1.1rem;
+}
+
+.dl-step span.dl-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #ffffff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+    margin-bottom: 0.55rem;
+}
+
+.dl-step h3 {
+    font-size: 0.95rem;
+    color: var(--text-heading);
+    margin-bottom: 0.3rem;
+}
+
+.dl-step p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin: 0;
+}
+
+.dl-step code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    background: var(--bg-hover);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0.05rem 0.35rem;
+    color: var(--text-dark);
+    overflow-wrap: anywhere;
+}
+
+/* --- Footnote / Requirements --- */
+.dl-footnote {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+    border-top: 1px solid var(--border-color);
+    padding-top: 1.1rem;
+}
+
+.dl-footnote a {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+[data-theme="dark"] .dl-footnote a {
+    color: #4ade80;
+}
+
+@media (max-width: 640px) {
+    .dl-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dl-asset-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

@@ -1,0 +1,94 @@
+name: Desktop release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Linux x64
+            platform: ubuntu-22.04
+            target: ''
+            bundles: deb,rpm,appimage
+          - label: Linux arm64
+            platform: ubuntu-22.04-arm
+            target: ''
+            bundles: deb,rpm,appimage
+          - label: Windows x64
+            platform: windows-latest
+            target: ''
+            bundles: nsis,msi
+          - label: Windows x86
+            platform: windows-latest
+            target: i686-pc-windows-msvc
+            bundles: nsis,msi
+          - label: Windows ARM64
+            platform: windows-latest
+            target: aarch64-pc-windows-msvc
+            bundles: nsis
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ga-app/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Add Rust target
+        if: matrix.target != ''
+        run: rustup target add ${{ matrix.target }}
+
+      - name: Install Linux dependencies
+        if: startsWith(matrix.platform, 'ubuntu')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      - name: Install frontend dependencies
+        working-directory: ga-app
+        run: npm ci
+
+      - name: Select signing mode
+        id: signing
+        shell: bash
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          args="--bundles ${{ matrix.bundles }}"
+          if [ -n "${{ matrix.target }}" ]; then
+            args="$args --target ${{ matrix.target }}"
+          fi
+          if [ -z "$KEY" ]; then
+            echo "No TAURI_SIGNING_PRIVATE_KEY secret - building without updater artifacts."
+            args="$args --config src-tauri/tauri.unsigned.json"
+          fi
+          echo "args=$args" >> "$GITHUB_OUTPUT"
+
+      - name: Build and attach to release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: ga-app
+          tagName: ${{ github.ref_name }}
+          releaseName: 'SMVDU Green Atlas ${{ github.ref_name }}'
+          releaseDraft: true
+          prerelease: false
+          args: ${{ steps.signing.outputs.args }}

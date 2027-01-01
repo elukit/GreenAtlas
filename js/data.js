@@ -1,19 +1,31 @@
 /**
  * SMVDU Green Atlas: Core Data Engine & IndexedDB Storage Architecture
- * Version: 3.2.0
+ * Version: 3.4.0
  * 175 catalogued entries (170 unique taxa after deduplicating 5 synonyms).
  * The IndexedDB name is intentionally unchanged so existing field observations survive upgrades.
  */
 
 const DB_NAME = 'SMVDU_BIO_INDEXED_DB';
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 const STORE_NAME = 'specimens';
+const SYNC_STORE_NAME = 'sync';
 const SEED_VERSION = '3.1.5';
 const SEED_KEY = 'smvdu_seed_version';
+const DATASET_KEY = 'smvdu_dataset_version';
+const BUNDLED_DATASET_VERSION = '3.5.0';
 
 let _cachedFloraRecords = [];
 let _dbInstance = null;
 let _lastMigrationRelocatedCount = 0;
+/* Catalogue the app is running on: the bundled seed until a GitHub dataset
+   sync replaces it with the downloaded records. */
+let _activeDataset = null;
+let _activeDatasetMeta = {
+    version: BUNDLED_DATASET_VERSION,
+    source: 'bundled',
+    sha256: null,
+    syncedAt: null
+};
 
 const INITIAL_FLORA_RECORDS = [
     {
@@ -3873,6 +3885,52 @@ const INITIAL_FLORA_RECORDS = [
 const LEGACY_SEED_MAX_ID = 116;
 
 _cachedFloraRecords = [...INITIAL_FLORA_RECORDS];
+_activeDataset = INITIAL_FLORA_RECORDS;
+
+/* ---------- dataset helpers (bundled seed + synced GitHub dataset) ---------- */
+
+function datasetRecords() {
+    return Array.isArray(_activeDataset) && _activeDataset.length ? _activeDataset : INITIAL_FLORA_RECORDS;
+}
+
+function datasetIdSet() {
+    return new Set(datasetRecords().map((record) => record.id));
+}
+
+/* Records logged by field users on this device are never removed by a sync. */
+function isLoggedObservation(record) {
+    if (!record || typeof record !== 'object') return false;
+    if (record.origin === 'observation') return true;
+    return Object.prototype.hasOwnProperty.call(record, 'loggedAt');
+}
+
+async function readSyncRecord(key) {
+    try {
+        const db = await openIndexedDB();
+        if (!db || !db.objectStoreNames.contains(SYNC_STORE_NAME)) return null;
+        const tx = db.transaction([SYNC_STORE_NAME], 'readonly');
+        const value = await requestToPromise(tx.objectStore(SYNC_STORE_NAME).get(key));
+        return value || null;
+    } catch (error) {
+        console.warn('[Dataset] Could not read sync record:', error);
+        return null;
+    }
+}
+
+async function writeSyncRecord(record) {
+    try {
+        const db = await openIndexedDB();
+        if (!db || !db.objectStoreNames.contains(SYNC_STORE_NAME)) return false;
+        const tx = db.transaction([SYNC_STORE_NAME], 'readwrite');
+        const done = transactionDone(tx);
+        tx.objectStore(SYNC_STORE_NAME).put(record);
+        await done;
+        return true;
+    } catch (error) {
+        console.warn('[Dataset] Could not write sync record:', error);
+        return false;
+    }
+}
 
 function openIndexedDB() {
     return new Promise((resolve, reject) => {
@@ -3892,6 +3950,9 @@ function openIndexedDB() {
             }
             if (!store.indexNames.contains('verified')) {
                 store.createIndex('verified', 'verified', { unique: false });
+            }
+            if (!db.objectStoreNames.contains(SYNC_STORE_NAME)) {
+                db.createObjectStore(SYNC_STORE_NAME, { keyPath: 'key' });
             }
         };
         request.onblocked = () => {
@@ -3934,7 +3995,14 @@ function numericSpecimenId(record) {
 }
 
 function sortFloraRecords(records) {
-    return records.slice().sort((a, b) => numericSpecimenId(a) - numericSpecimenId(b));
+    const seedIds = datasetIdSet();
+    const logged = records
+        .filter((record) => !seedIds.has(record.id))
+        .sort((a, b) => String(b.loggedAt || '').localeCompare(String(a.loggedAt || '')));
+    const base = records
+        .filter((record) => seedIds.has(record.id))
+        .sort((a, b) => numericSpecimenId(a) - numericSpecimenId(b));
+    return [...logged, ...base];
 }
 
 function getNextSpecimenNumber(records) {
@@ -3955,6 +4023,7 @@ async function hydrateFloraFromDB() {
     try {
         const db = await openIndexedDB();
         if (!db) {
+            _activeDataset = INITIAL_FLORA_RECORDS;
             _cachedFloraRecords = [...INITIAL_FLORA_RECORDS];
             window.dispatchEvent(new CustomEvent('smvdu:dataready', { detail: _cachedFloraRecords }));
             window.dispatchEvent(new CustomEvent('smvdu:storage-unavailable', {
@@ -3963,9 +4032,33 @@ async function hydrateFloraFromDB() {
             return;
         }
 
+        /* Run on the dataset downloaded from GitHub on the last sync; the
+           bundled seed is only used until the first successful sync. */
+        const synced = await readSyncRecord('dataset');
+        if (synced && Array.isArray(synced.records) && synced.records.length) {
+            _activeDataset = synced.records;
+            _activeDatasetMeta = {
+                version: synced.version || BUNDLED_DATASET_VERSION,
+                source: synced.source || 'github',
+                sha256: synced.sha256 || null,
+                syncedAt: synced.syncedAt || null
+            };
+        } else {
+            _activeDataset = INITIAL_FLORA_RECORDS;
+            _activeDatasetMeta = {
+                version: BUNDLED_DATASET_VERSION,
+                source: 'bundled',
+                sha256: null,
+                syncedAt: null
+            };
+        }
+        const dataset = datasetRecords();
+        const datasetIds = new Set(dataset.map((record) => record.id));
+
         let reseed = false;
         try {
-            reseed = localStorage.getItem(SEED_KEY) !== SEED_VERSION;
+            reseed = localStorage.getItem(SEED_KEY) !== SEED_VERSION ||
+                localStorage.getItem(DATASET_KEY) !== String(_activeDatasetMeta.version || '');
         } catch (e) {
             reseed = true;
         }
@@ -3975,7 +4068,7 @@ async function hydrateFloraFromDB() {
         const recordsById = new Map();
         existing.forEach((record) => recordsById.set(record.id, record));
 
-        const usedNumbers = existing.concat(INITIAL_FLORA_RECORDS);
+        const usedNumbers = existing.concat(dataset, INITIAL_FLORA_RECORDS);
         let nextNumber = getNextSpecimenNumber(usedNumbers);
         const relocated = [];
 
@@ -4005,13 +4098,26 @@ async function hydrateFloraFromDB() {
             store.put(record);
         });
 
-        INITIAL_FLORA_RECORDS.forEach((seed) => {
+        dataset.forEach((seed) => {
             const current = recordsById.get(seed.id);
             if (!current || reseed || current.verified !== seed.verified) {
                 const updated = { ...seed };
                 recordsById.set(seed.id, updated);
                 store.put(updated);
             }
+        });
+
+        /* Remove catalogue records that upstream deleted (redundant on this
+           device). Locally logged observations are never touched. */
+        const previousDatasetIds = new Set([
+            ...INITIAL_FLORA_RECORDS.map((record) => record.id),
+            ...(synced && Array.isArray(synced.ids) ? synced.ids : [])
+        ]);
+        [...recordsById.keys()].forEach((id) => {
+            if (datasetIds.has(id) || !previousDatasetIds.has(id)) return;
+            if (isLoggedObservation(recordsById.get(id))) return;
+            recordsById.delete(id);
+            store.delete(id);
         });
 
         recordsById.forEach((record) => {
@@ -4024,6 +4130,7 @@ async function hydrateFloraFromDB() {
         await done;
         try {
             localStorage.setItem(SEED_KEY, SEED_VERSION);
+            localStorage.setItem(DATASET_KEY, String(_activeDatasetMeta.version || ''));
         } catch (e) {}
 
         _lastMigrationRelocatedCount = relocated.length;
@@ -4031,12 +4138,190 @@ async function hydrateFloraFromDB() {
         window.dispatchEvent(new CustomEvent('smvdu:dataready', { detail: _cachedFloraRecords }));
     } catch (err) {
         console.error('[IndexedDB] Hydration failure:', err);
+        _activeDataset = INITIAL_FLORA_RECORDS;
         _cachedFloraRecords = [...INITIAL_FLORA_RECORDS];
         window.dispatchEvent(new CustomEvent('smvdu:dataready', { detail: _cachedFloraRecords }));
     }
 }
 
-hydrateFloraFromDB();
+const dataReadyPromise = hydrateFloraFromDB();
+
+/* ---------- dataset application (called by js/data-sync.js) ---------- */
+
+function normalizeDatasetRecord(record) {
+    if (!record || typeof record !== 'object') return null;
+    const id = typeof record.id === 'string' ? record.id.trim() : '';
+    if (!id || id.length > 64 || /[\u0000-\u001f\u007f]/.test(id)) return null;
+    if (!record.botanicalName && !record.commonName) return null;
+
+    /* Downloaded records are sanitised to plain JSON scalars so a tampered
+       dataset can never inject objects, functions or prototype keys into the
+       local database. */
+    const clean = { id };
+    Object.keys(record).forEach((key) => {
+        if (key === 'id' || key === '__proto__' || key === 'constructor' || key === 'prototype') return;
+        const value = record[key];
+        if (value === null) {
+            clean[key] = null;
+        } else if (typeof value === 'string') {
+            clean[key] = value.length > 4000 ? value.slice(0, 4000) : value;
+        } else if (typeof value === 'number' && Number.isFinite(value)) {
+            clean[key] = value;
+        } else if (typeof value === 'boolean') {
+            clean[key] = value;
+        } else if (Array.isArray(value) && value.length <= 500) {
+            clean[key] = value
+                .filter((item) => typeof item === 'string' || (typeof item === 'number' && Number.isFinite(item)))
+                .map((item) => (typeof item === 'string' && item.length > 4000 ? item.slice(0, 4000) : item));
+        }
+    });
+    return clean;
+}
+
+function getDatasetInfo() {
+    return {
+        version: _activeDatasetMeta.version,
+        source: _activeDatasetMeta.source,
+        sha256: _activeDatasetMeta.sha256,
+        syncedAt: _activeDatasetMeta.syncedAt,
+        bundledVersion: BUNDLED_DATASET_VERSION,
+        count: datasetRecords().length,
+        ids: datasetRecords().map((record) => record.id)
+    };
+}
+
+/**
+ * Replaces the local catalogue with a freshly downloaded dataset.
+ * - Adds new records and updates changed ones.
+ * - Deletes records the upstream dataset dropped (redundant on this device).
+ * - Never deletes observations logged on this device.
+ */
+async function applyDataset(payload, meta) {
+    const incoming = Array.isArray(payload && payload.records)
+        ? payload.records.map(normalizeDatasetRecord).filter(Boolean)
+        : [];
+    if (!incoming.length) {
+        return { ok: false, error: 'The downloaded dataset contained no valid specimen records.' };
+    }
+
+    const incomingIds = new Set(incoming.map((record) => record.id));
+    const version = String((meta && meta.version) || (payload && payload.datasetVersion) || '');
+    const sha256 = (meta && meta.sha256) || null;
+    const source = (meta && meta.source) || 'github';
+    const syncedAt = new Date().toISOString();
+    const stats = { added: 0, updated: 0, removed: 0, unchanged: 0, kept: 0 };
+
+    let db = null;
+    try {
+        db = await openIndexedDB();
+    } catch (error) {
+        db = null;
+    }
+
+    if (!db) {
+        /* No persistent storage: still swap the in-memory catalogue for this session. */
+        const existing = new Map(getFloraData().map((record) => [record.id, record]));
+        incoming.forEach((record) => {
+            const current = existing.get(record.id);
+            if (!current) stats.added += 1;
+            else if (JSON.stringify(current) !== JSON.stringify(record)) stats.updated += 1;
+            else stats.unchanged += 1;
+            existing.set(record.id, record);
+        });
+        const bundledIds = new Set(INITIAL_FLORA_RECORDS.map((record) => record.id));
+        [...existing.keys()].forEach((id) => {
+            if (incomingIds.has(id) || !bundledIds.has(id)) return;
+            if (isLoggedObservation(existing.get(id))) return;
+            existing.delete(id);
+            stats.removed += 1;
+        });
+        _activeDataset = incoming;
+        _activeDatasetMeta = { version, source, sha256, syncedAt };
+        _cachedFloraRecords = sortFloraRecords([...existing.values()]);
+        window.dispatchEvent(new CustomEvent('smvdu:datachanged', { detail: _cachedFloraRecords }));
+        return { ok: true, persisted: false, version, sha256, syncedAt, count: incoming.length, ...stats };
+    }
+
+    const previous = await readSyncRecord('dataset');
+    const previousIds = new Set([
+        ...INITIAL_FLORA_RECORDS.map((record) => record.id),
+        ...(previous && Array.isArray(previous.ids) ? previous.ids : [])
+    ]);
+
+    const readTx = db.transaction([STORE_NAME], 'readonly');
+    const existing = await requestToPromise(readTx.objectStore(STORE_NAME).getAll());
+    const existingById = new Map();
+    existing.forEach((record) => existingById.set(record.id, record));
+
+    const writeTx = db.transaction([STORE_NAME, SYNC_STORE_NAME], 'readwrite');
+    const store = writeTx.objectStore(STORE_NAME);
+    const done = transactionDone(writeTx);
+
+    incoming.forEach((record) => {
+        const current = existingById.get(record.id);
+        if (!current) {
+            stats.added += 1;
+            store.put(record);
+            existingById.set(record.id, record);
+            return;
+        }
+        if (JSON.stringify(current) === JSON.stringify(record)) {
+            stats.unchanged += 1;
+            return;
+        }
+        stats.updated += 1;
+        store.put(record);
+        existingById.set(record.id, record);
+    });
+
+    [...existingById.keys()].forEach((id) => {
+        if (incomingIds.has(id)) return;
+        const record = existingById.get(id);
+        if (isLoggedObservation(record)) return;
+        if (!previousIds.has(id)) {
+            stats.kept += 1;
+            return;
+        }
+        stats.removed += 1;
+        existingById.delete(id);
+        store.delete(id);
+    });
+
+    writeTx.objectStore(SYNC_STORE_NAME).put({
+        key: 'dataset',
+        version,
+        source,
+        sha256,
+        syncedAt,
+        count: incoming.length,
+        ids: [...incomingIds],
+        records: incoming
+    });
+
+    await done;
+
+    _activeDataset = incoming;
+    _activeDatasetMeta = { version, source, sha256, syncedAt };
+    _cachedFloraRecords = sortFloraRecords([...existingById.values()]);
+    try {
+        localStorage.setItem(DATASET_KEY, version);
+    } catch (e) {}
+
+    window.dispatchEvent(new CustomEvent('smvdu:datachanged', { detail: _cachedFloraRecords }));
+    window.dispatchEvent(new CustomEvent('smvdu:datasetapplied', {
+        detail: { version, syncedAt, count: incoming.length, ...stats }
+    }));
+
+    return { ok: true, persisted: true, version, sha256, syncedAt, count: incoming.length, ...stats };
+}
+
+window.GreenAtlasData = Object.assign(window.GreenAtlasData || {}, {
+    ready: dataReadyPromise,
+    getDatasetInfo,
+    applyDataset,
+    readSyncRecord,
+    writeSyncRecord
+});
 
 function getFloraData() {
     return [..._cachedFloraRecords];
@@ -4110,7 +4395,12 @@ async function logObservation(entry) {
         return { ok: false, error: 'Could not verify existing specimen IDs. Observation not saved.' };
     }
 
-    const allKnownIds = [...new Set([...dbKeys, ...records.map((r) => r.id), ...INITIAL_FLORA_RECORDS.map((r) => r.id)])];
+    const allKnownIds = [...new Set([
+        ...dbKeys,
+        ...records.map((r) => r.id),
+        ...INITIAL_FLORA_RECORDS.map((r) => r.id),
+        ...datasetRecords().map((r) => r.id)
+    ])];
     let nextNumber = getNextSpecimenNumber(allKnownIds);
     const usedIds = new Set(allKnownIds);
     let id = buildSpecimenId(nextNumber);
@@ -4123,6 +4413,7 @@ async function logObservation(entry) {
     const newRecord = {
         id,
         verified: false,
+        origin: 'observation',
         botanicalName,
         commonName,
         dogriName: entry.dogriName ? entry.dogriName.trim() : '',
@@ -4156,34 +4447,33 @@ async function logObservation(entry) {
         return { ok: false, error: message };
     }
 
-    _cachedFloraRecords = [newRecord, ...records];
+    _cachedFloraRecords = sortFloraRecords([newRecord, ...records]);
     window.dispatchEvent(new CustomEvent('smvdu:datachanged', { detail: _cachedFloraRecords }));
     return { ok: true, record: newRecord };
 }
 
 function getCampusTelemetry() {
     const allRecords = getFloraData();
-    const activeRecords = allRecords.filter((record) => !record.duplicateOf);
-    const seedIds = new Set(INITIAL_FLORA_RECORDS.map((record) => record.id));
-    const mappedRecords = activeRecords.filter(hasValidCoordinates);
-    const loggedObservationCount = activeRecords.filter((record) => !seedIds.has(record.id)).length;
+    const seedIds = datasetIdSet();
+    const mappedRecords = allRecords.filter(hasValidCoordinates);
+    const loggedObservationCount = allRecords.filter((record) => !seedIds.has(record.id)).length;
     const toxicityCounts = { Safe: 0, 'Mild Irritant': 0, Toxic: 0, Unknown: 0 };
-    activeRecords.forEach((record) => {
+    allRecords.forEach((record) => {
         toxicityCounts[normalizeStoredToxicity(record.toxicity)] += 1;
     });
 
     return {
-        totalSpecies: new Set(activeRecords.map((record) => record.botanicalName).filter(Boolean)).size,
-        totalFamilies: new Set(activeRecords.map((record) => record.family).filter(Boolean)).size,
-        records: activeRecords,
+        totalSpecies: new Set(allRecords.map((record) => record.botanicalName).filter(Boolean)).size,
+        totalFamilies: new Set(allRecords.map((record) => record.family).filter(Boolean)).size,
+        records: allRecords,
         allRecords,
         safeCount: toxicityCounts.Safe,
         irritantCount: toxicityCounts['Mild Irritant'],
         toxicCount: toxicityCounts.Toxic,
         unknownCount: toxicityCounts.Unknown,
-        verifiedCount: activeRecords.filter((record) => record.verified === true).length,
+        verifiedCount: allRecords.filter((record) => record.verified === true).length,
         mappedCount: mappedRecords.length,
-        unmappedCount: activeRecords.length - mappedRecords.length,
+        unmappedCount: allRecords.length - mappedRecords.length,
         loggedObservationCount,
         migratedObservationCount: _lastMigrationRelocatedCount,
         studentObservations: loggedObservationCount

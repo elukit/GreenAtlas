@@ -543,10 +543,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function buildQrCode(text, px = 220) {
         const local = createLocalQrDataUrl(text, px);
         if (local) return { src: local, local: true };
-        return {
-            src: `https://api.qrserver.com/v1/create-qr-code/?size=${px}x${px}&data=${encodeURIComponent(text)}&margin=1`,
-            local: false
-        };
+        // QR codes are generated entirely on-device. No external QR service is contacted.
+        return null;
     }
 
     function setQrError(message) {
@@ -600,14 +598,21 @@ document.addEventListener('DOMContentLoaded', () => {
             setQrError('A public deployment URL is required to generate a QR code. Open the site over HTTP(S) or set the green-atlas-base-url meta tag.');
         } else {
             const qr = buildQrCode(deepLink, 220);
-            if (qrModalImg) {
+            if (!qr) {
+                if (qrModalImg) {
+                    qrModalImg.removeAttribute('src');
+                    qrModalImg.hidden = true;
+                }
+                disableQrActions(true);
+                setQrError('QR codes could not be generated in this browser. The bundled QR library failed to load.');
+            } else if (qrModalImg) {
                 qrModalImg.dataset.target = deepLink;
-                qrModalImg.dataset.source = qr.local ? 'local' : 'remote';
+                qrModalImg.dataset.source = 'local';
                 qrModalImg.alt = `QR code for ${displayText(item.botanicalName)} (${displayText(item.id)})`;
                 qrModalImg.onerror = () => {
                     qrModalImg.hidden = true;
                     disableQrActions(true);
-                    setQrError('The QR image could not be loaded. The external QR service may be unavailable.');
+                    setQrError('The QR image could not be rendered.');
                 };
                 qrModalImg.src = qr.src;
             }

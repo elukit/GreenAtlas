@@ -154,6 +154,18 @@
     z-index: 1;
 }
 
+/* Offline Atlas grid basemap: its canvas tiles are transparent, so the map
+   container supplies the parchment plate colour (light and dark themes). */
+.map-canvas.leaflet-container {
+    background-color: #eef2e6;
+    background-image: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.85), rgba(238, 242, 230, 0) 72%);
+}
+
+[data-theme="dark"] .map-canvas.leaflet-container {
+    background-color: #0f1710;
+    background-image: radial-gradient(circle at 50% 45%, rgba(45, 106, 48, 0.22), rgba(15, 23, 16, 0) 72%);
+}
+
 /* --- Floating Inspector Overlay Sidebar & Restyled Close Button --- */
 .map-sidebar {
     position: absolute;
@@ -606,6 +618,13 @@
     display: block;
 }
 
+.dropdown-hint {
+    font-size: 0.68rem;
+    line-height: 1.35;
+    color: var(--text-muted);
+    margin: -0.15rem 0 0.6rem;
+}
+
 .layer-option,
 .dropdown-action {
     display: flex;
@@ -721,6 +740,12 @@
     .plant-hover-card {
         width: 250px;
     }
+}
+
+/* Positioning context so map overlays (offline pill, notifications) anchor to
+   the map wrapper instead of the page body. */
+#map-fullscreen-wrapper {
+    position: relative;
 }
 
 /* --- True Fullscreen Map View & Control Expansion --- */
@@ -920,6 +945,50 @@
 
 .map-inline-notification.warning { border-color: #d97706; }
 .map-inline-notification.success { border-color: var(--primary); }
+
+/* --- Offline Map Pack Pill (quiet, non-erroring notice) --- */
+.map-offline-pill {
+    position: absolute;
+    bottom: 14px;
+    left: 14px;
+    z-index: 995;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: calc(100% - 28px);
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-muted);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    font-size: 0.72rem;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+}
+
+.map-offline-pill[hidden] { display: none; }
+.map-offline-pill i { font-size: 0.68rem; opacity: 0.8; }
+
+.map-offline-pill.is-offline {
+    border-color: var(--primary);
+    color: var(--text-dark);
+}
+
+.map-offline-pill.is-syncing i { animation: map-pack-pulse 1.4s ease-in-out infinite; }
+
+@keyframes map-pack-pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .map-offline-pill.is-syncing i { animation: none; }
+}
 
 /* --- Pinpoint Readout --- */
 .pinpoint-main,

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "datasetVersion": "3.5.0",
+  "releasedAt": "2027-01-01",
+  "repository": "elukit/GreenAtlas",
+  "branch": "main",
+  "notes": "Campus vascular flora catalogue (specimens SMVDU-FL-001+).",
+  "files": [
+    {
+      "id": "flora",
+      "path": "data/flora.json",
+      "sha256": "c3ed85d4547c47bdce368d33b81a329a793ba35de971edb43cf5b8bd456edac4",
+      "bytes": 117072,
+      "records": 175
+    }
+  ]
+}

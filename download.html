@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://tile.opentopomap.org https://*.tile.opentopomap.org https://server.arcgisonline.com; font-src 'self' data:; connect-src 'self' data: blob: https://tile.openstreetmap.org https://tile.opentopomap.org https://*.tile.opentopomap.org https://server.arcgisonline.com https://api.github.com https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'">
+    <title>Download Desktop App — SMVDU Green Atlas</title>
+
+    <!-- First-paint preferences (theme + motion). External file so the CSP can stay script-src 'self'. -->
+    <script src="js/theme-init.js"></script>
+
+<!-- Startup loading screen: styled before the first paint, lifted once the catalogue is ready. -->
+<link rel="stylesheet" href="css/boot.css">
+<script src="js/boot.js"></script>
+
+    <meta name="description" content="Download the SMVDU Green Atlas desktop app for Windows (32-bit, 64-bit, ARM64) and Linux (Ubuntu/Debian .deb, Fedora/RHEL .rpm, AppImage).">
+    <meta name="theme-color" content="#1e4620">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+
+    <!-- Typography & icons — self-hosted (no Google Fonts / Font Awesome CDN requests) -->
+    <link rel="stylesheet" href="css/fonts.css">
+    <link rel="stylesheet" href="css/icons.css">
+
+    <!-- Master CSS & Download-Specific CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/download.css">
+    <link rel="stylesheet" href="css/settings.css">
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <!-- Retractable Header Interface -->
+    <header class="home-header">
+        <div class="home-nav-container">
+            <!-- Retractable Nav Trigger Button -->
+            <button type="button" id="btn-toggle-menu" class="retractable-menu-btn" aria-label="Toggle Navigation Menu" aria-controls="retractable-nav-drawer" aria-expanded="false" title="Menu">
+                <i class="fa-solid fa-bars" id="menu-icon"></i>
+            </button>
+
+            <!-- Atlas Wordmark -->
+            <a href="index.html" class="nav-brand" aria-label="Green Atlas — Home">
+                <span class="nav-brand-atlas">GREEN ATLAS</span>
+            </a>
+
+            <!-- Theme Toggle Button -->
+            <button type="button" id="settingsBtn" class="theme-toggle-btn" aria-label="Open settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsModal">
+                <i class="fa-solid fa-gear"></i>
+            </button>
+        </div>
+
+        <!-- Retractable Drawer Panel -->
+        <nav id="retractable-nav-drawer" class="retractable-nav-drawer" aria-hidden="true">
+            <ul class="nav-links">
+                <li><a href="index.html"><i class="fa-solid fa-house"></i> Home</a></li>
+                <li><a href="database.html"><i class="fa-solid fa-book-bookmark"></i> Flora Database</a></li>
+                <li><a href="maps.html"><i class="fa-solid fa-map-location-dot"></i> Vegetation Maps</a></li>
+                <li><a href="research.html"><i class="fa-solid fa-seedling"></i> Sustainability &amp; Audit</a></li>
+                <li><a href="safety.html"><i class="fa-solid fa-shield-halved"></i> Toxicity &amp; Safety</a></li>
+                <li><a href="download.html" class="active"><i class="fa-solid fa-download"></i> Download App</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main-content" tabindex="-1" class="nexus-wrapper">
+
+        <!-- Header -->
+        <div class="db-header">
+            <div class="db-title">
+                <h1>DOWNLOAD <span>SMVDU GREEN ATLAS</span></h1>
+                <div class="db-subtitle">
+                    <span class="db-subtitle-line"></span>
+                    <p>Desktop Installers for Windows &amp; Linux &middot; Offline Herbarium &amp; GIS Atlas</p>
+                </div>
+            </div>
+            <div class="status-chip">
+                <div class="status-dot"></div>
+                <span id="dl-context-chip">VERSION 3.4.0 &middot; WEB + DESKTOP</span>
+            </div>
+        </div>
+
+        <!-- Context Banner (desktop app vs. browser) -->
+        <section class="dl-context-banner" aria-labelledby="dl-context-title">
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            <div>
+                <h2 id="dl-context-title">Choose your platform</h2>
+                <p id="dl-context-text">Every package below wraps the same offline-capable atlas that runs on this website. Windows (32-bit, 64-bit and ARM64) and Ubuntu/Debian, Fedora/RHEL and AppImage builds are published on GitHub Releases.</p>
+            </div>
+        </section>
+
+        <!-- Primary CTA -->
+        <div class="dl-cta-row">
+            <a class="btn-action" href="https://github.com/elukit/GreenAtlas/releases/latest" target="_blank" rel="noopener noreferrer">
+                <i class="fa-solid fa-cloud-arrow-down" aria-hidden="true"></i> Latest release on GitHub
+            </a>
+            <a class="btn-action btn-outline" href="https://github.com/elukit/GreenAtlas/releases" target="_blank" rel="noopener noreferrer">
+                <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> All releases
+            </a>
+            <span class="dl-cta-note">Links open in your default browser &middot; Version 3.4.0</span>
+        </div>
+
+        <!-- Platform Cards -->
+        <div class="dl-grid">
+            <article class="dl-card">
+                <div class="dl-card-head">
+                    <span class="dl-os-icon" aria-hidden="true"><i class="fa-brands fa-windows"></i></span>
+                    <div>
+                        <h3>Windows 10 / 11</h3>
+                        <span class="dl-sub">Intel &amp; AMD &middot; 64-bit (x64)</span>
+                    </div>
+                </div>
+                <ul class="dl-list">
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Installer <code>.exe</code> (NSIS) with Start Menu and uninstall entries</span></li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Optional <code>.msi</code> package for managed deployment</span></li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Uses the built-in Microsoft Edge WebView2 runtime</span></li>
+                </ul>
+                <div class="dl-btn-row">
+                    <a class="btn-action" href="https://github.com/elukit/GreenAtlas/releases/latest" target="_blank" rel="noopener noreferrer">
+                        <i class="fa-solid fa-download" aria-hidden="true"></i> Windows x64
+                    </a>
+                </div>
+            </article>
+
+            <article class="dl-card">
+                <div class="dl-card-head">
+                    <span class="dl-os-icon" aria-hidden="true"><i class="fa-brands fa-windows"></i></span>
+                    <div>
+                        <h3>Windows on ARM</h3>
+                        <span class="dl-sub">Snapdragon &amp; ARM64 devices</span>
+                    </div>
+                </div>
+                <ul class="dl-list">
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Native ARM64 build (<code>arm64</code> installer)</span></li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Runs on Windows 11 ARM64 laptops and Copilot+ PCs</span></li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Same offline dataset and map tiles as the web app</span></li>
+                </ul>
+                <div class="dl-btn-row">
+                    <a class="btn-action" href="https://github.com/elukit/GreenAtlas/releases/latest" target="_blank" rel="noopener noreferrer">
+                        <i class="fa-solid fa-download" aria-hidden="true"></i> Windows ARM64
+                    </a>
+                </div>
+            </article>
+
+            <article class="dl-card">
+                <div class="dl-card-head">
+                    <span class="dl-os-icon" aria-hidden="true"><i class="fa-brands fa-windows"></i></span>
+                    <div>
+                        <h3>Windows 32-bit</h3>
+                        <span class="dl-sub">Legacy x86 systems</span>
+                    </div>
+                </div>
+                <ul class="dl-list">
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>32-bit build (<code>x86</code> installer) for older lab machines</span></li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>No administrator rights needed for the per-user install</span></li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Identical feature set to the 64-bit build</span></li>
+                </ul>
+                <div class="dl-btn-row">
+                    <a class="btn-action" href="https://github.com/elukit/GreenAtlas/releases/latest" target="_blank" rel="noopener noreferrer">
+                        <i class="fa-solid fa-download" aria-hidden="true"></i> Windows 32-bit
+                    </a>
+                </div>
+            </article>
+
+            <article class="dl-card">
+                <div class="dl-card-head">
+                    <span class="dl-os-icon" aria-hidden="true"><i class="fa-brands fa-ubuntu"></i></span>
+                    <div>
+                        <h3>Ubuntu &amp; Debian</h3>
+                        <span class="dl-sub">Debian-family Linux &middot; amd64</span>
+                    </div>
+                </div>
+                <ul class="dl-list">
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Install with <code>sudo apt install ./SMVDU-Green-Atlas_3.4.0_amd64.deb</code></span></li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Tested on Ubuntu 22.04 / 24.04, Debian 12 and Linux Mint 22</span></li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Depends on <code>libwebkit2gtk-4.1-0</code> and <code>libgtk-3-0</code></span></li>
+                </ul>
+                <div class="dl-btn-row">
+                    <a class="btn-action" href="https://github.com/elukit/GreenAtlas/releases/latest" target="_blank" rel="noopener noreferrer">
+                        <i class="fa-solid fa-download" aria-hidden="true"></i> Debian / Ubuntu (.deb)
+                    </a>
+                </div>
+            </article>
+
+            <article class="dl-card">
+                <div class="dl-card-head">
+                    <span class="dl-os-icon" aria-hidden="true"><i class="fa-brands fa-redhat"></i></span>
+                    <div>
+                        <h3>Fedora / RHEL / openSUSE</h3>
+                        <span class="dl-sub">RPM-family Linux &middot; x86_64</span>
+                    </div>
+                </div>
+                <ul class="dl-list">
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Install with <code>sudo dnf install ./SMVDU-Green-Atlas-3.4.0-1.x86_64.rpm</code></span></li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Depends on <code>webkit2gtk4.1</code> and <code>gtk3</code></span></li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Also installable on openSUSE with <code>zypper</code></span></li>
+                </ul>
+                <div class="dl-btn-row">
+                    <a class="btn-action" href="https://github.com/elukit/GreenAtlas/releases/latest" target="_blank" rel="noopener noreferrer">
+                        <i class="fa-solid fa-download" aria-hidden="true"></i> RPM package
+                    </a>
+                </div>
+            </article>
+
+            <article class="dl-card">
+                <div class="dl-card-head">
+                    <span class="dl-os-icon" aria-hidden="true"><i class="fa-brands fa-linux"></i></span>
+                    <div>
+                        <h3>Any Linux distribution</h3>
+                        <span class="dl-sub">Portable AppImage &middot; no install</span>
+                    </div>
+                </div>
+                <ul class="dl-list">
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Mark executable and run: <code>chmod +x SMVDU-Green-Atlas_3.4.0_amd64.AppImage</code></span></li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Works on X11 and Wayland desktops</span></li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>No root access or package manager required</span></li>
+                </ul>
+                <div class="dl-btn-row">
+                    <a class="btn-action" href="https://github.com/elukit/GreenAtlas/releases/latest" target="_blank" rel="noopener noreferrer">
+                        <i class="fa-solid fa-download" aria-hidden="true"></i> Linux AppImage
+                    </a>
+                </div>
+            </article>
+        </div>
+
+        <!-- Live Release Asset List -->
+        <section class="dl-assets-panel" aria-labelledby="dl-assets-heading">
+            <h2 id="dl-assets-heading">Installers in the latest release</h2>
+            <p>Direct download links are read live from the project&rsquo;s GitHub Release feed. If the feed is unreachable (offline or rate-limited), use the release page button above.</p>
+            <div class="dl-asset-status" id="dl-asset-status" role="status" aria-live="polite">Checking GitHub Releases for the latest installers&hellip;</div>
+            <ul class="dl-asset-list" id="dl-asset-list" hidden></ul>
+        </section>
+
+        <!-- Install Steps -->
+        <section aria-labelledby="dl-steps-heading">
+            <h2 id="dl-steps-heading" style="font-size: 1.15rem; margin-bottom: 0.9rem;">Getting started</h2>
+            <div class="dl-steps">
+                <div class="dl-step">
+                    <span class="dl-step-num">1</span>
+                    <h3>Download the package</h3>
+                    <p>Pick the card for your operating system and architecture, then save the installer from GitHub Releases.</p>
+                </div>
+                <div class="dl-step">
+                    <span class="dl-step-num">2</span>
+                    <h3>Install the app</h3>
+                    <p>On Windows run the <code>.exe</code> or <code>.msi</code> installer. On Ubuntu/Debian install the <code>.deb</code> with <code>apt</code>, or run the AppImage directly.</p>
+                </div>
+                <div class="dl-step">
+                    <span class="dl-step-num">3</span>
+                    <h3>Use it offline</h3>
+                    <p>The desktop app bundles the full flora database, safety reference, research audit and map layers, so field surveys work without a connection.</p>
+                </div>
+            </div>
+        </section>
+
+        <p class="dl-footnote">
+            <strong>Requirements.</strong> Windows 10 or later (WebView2 runtime, installed automatically if missing) &middot; Ubuntu 22.04+, Debian 12+, Linux Mint 21+ or any distribution shipping <code>webkit2gtk-4.1</code>.
+            Prefer to stay in the browser? The web version can be installed as a Progressive Web App from the address bar.
+            Source code, issue tracker and release notes: <a href="https://github.com/elukit/GreenAtlas" target="_blank" rel="noopener noreferrer">github.com/elukit/GreenAtlas</a>.
+            &copy; <span id="dl-year">2026</span> SMVDU Green Atlas &middot; GPL-3.0.
+        </p>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-col">
+                <h4>SMVDU Green Atlas Project</h4>
+                <p>Engineered and developed independently by <strong>Ekansh Kaul</strong>. Botanical records and field survey telemetry compiled with the assistance from the <strong>Department of Design Your Degree</strong>, Shri Mata Vaishno Devi University, Kakryal, Katra, J&amp;K – 182320.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Navigation</h4>
+                <ul class="footer-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="database.html">Flora Database</a></li>
+                    <li><a href="maps.html">Vegetation Maps</a></li>
+                    <li><a href="research.html">Sustainability &amp; Audit</a></li>
+                    <li><a href="safety.html">Toxicity &amp; Safety</a></li>
+                    <li><a href="download.html">Download App</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Institutional Contact</h4>
+                <p>Campus Flora Initiative<br>Email: <span style="color: #ffffff; font-weight: 500;">coming soon</span></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Global Scripts -->
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/settings.js"></script>
+<script src="js/data-sync.js"></script>
+    <script src="js/app-update.js"></script>
+<script src="js/maps-offline.js"></script>
+    <script src="js/download.js"></script>
+</body>
+</html>

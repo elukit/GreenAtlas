@@ -1,0 +1,554 @@
+/* =========================================================
+   SMVDU GREEN ATLAS — SETTINGS SURFACE (css/settings.css)
+   Modal dialog opened from the header gear button.
+   Uses the shared design tokens so it follows light/dark themes.
+   ========================================================= */
+
+/* --- Motion preference (Settings > Appearance) --- */
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+}
+
+/* --- Backdrop --- */
+.settings-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    background: rgba(17, 24, 39, 0.45);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    animation: settingsFade 0.16s ease-out;
+}
+
+.settings-backdrop[hidden] {
+    display: none;
+}
+
+@keyframes settingsFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes settingsRise {
+    from { opacity: 0; transform: translateY(8px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* --- Dialog shell --- */
+.settings-dialog {
+    width: min(720px, 100%);
+    max-height: min(86vh, 720px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--surface);
+    color: var(--text-dark);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    animation: settingsRise 0.18s ease-out;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.35rem;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-secondary);
+}
+
+.settings-eyebrow {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--primary-light);
+}
+
+.settings-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.35rem;
+    line-height: 1.2;
+    color: var(--text-heading);
+}
+
+.settings-close {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    background: var(--surface);
+    color: var(--text-dark);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.settings-close:hover {
+    background: var(--bg-hover);
+    border-color: var(--primary-light);
+}
+
+/* --- Body: section rail + panels --- */
+.settings-body {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    min-height: 0;
+    flex: 1 1 auto;
+}
+
+.settings-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 0.75rem;
+    border-right: 1px solid var(--border-subtle);
+    background: var(--bg-secondary);
+    overflow-y: auto;
+}
+
+.settings-tab {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+
+.settings-tab i {
+    width: 1rem;
+    text-align: center;
+    font-size: 0.85rem;
+}
+
+.settings-tab:hover {
+    background: var(--bg-hover);
+    color: var(--text-dark);
+}
+
+.settings-tab[aria-selected="true"] {
+    background: var(--primary-muted);
+    color: var(--primary);
+}
+
+[data-theme="dark"] .settings-tab[aria-selected="true"] {
+    color: #a7f3b5;
+}
+
+.settings-panels {
+    padding: 1.15rem 1.35rem 1.35rem;
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.settings-panel[hidden] {
+    display: none;
+}
+
+.settings-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+
+.settings-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.settings-group-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    background: var(--bg-secondary);
+}
+
+.settings-row-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.settings-row-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.settings-row-meta {
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+/* --- Theme choices --- */
+.settings-choices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+}
+
+.settings-choice {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.8rem 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.settings-choice:hover {
+    border-color: var(--primary-light);
+}
+
+.settings-choice input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.settings-choice i {
+    font-size: 0.95rem;
+    color: var(--primary-light);
+}
+
+.settings-choice-label {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.settings-choice-meta {
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+}
+
+.settings-choice.is-active {
+    border-color: var(--primary-light);
+    background: var(--primary-muted);
+    box-shadow: 0 0 0 1px var(--primary-light) inset;
+}
+
+.settings-choice input:focus-visible ~ .settings-choice-label {
+    outline: 2px solid var(--primary-light);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+/* --- Buttons & select --- */
+.settings-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--surface);
+    color: var(--text-dark);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.settings-btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--primary-light);
+}
+
+.settings-btn:focus-visible,
+.settings-close:focus-visible,
+.settings-tab:focus-visible,
+.settings-select:focus-visible {
+    outline: 2px solid var(--primary-light);
+    outline-offset: 2px;
+}
+
+.settings-btn--danger {
+    color: var(--icon-fg-red);
+    border-color: rgba(220, 38, 38, 0.35);
+}
+
+.settings-btn--danger:hover {
+    background: var(--icon-tint-red);
+    border-color: var(--icon-fg-red);
+}
+
+.settings-btn--primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+}
+
+.settings-btn--primary:hover {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+    color: #ffffff;
+}
+
+.settings-btn:disabled,
+.settings-btn:disabled:hover {
+    opacity: 0.55;
+    cursor: not-allowed;
+    background: var(--surface);
+    border-color: var(--border-color);
+    color: var(--text-dark);
+}
+
+.settings-btn--primary:disabled,
+.settings-btn--primary:disabled:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+}
+
+/* --- Data section: sync controls --- */
+.settings-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.settings-pill::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.settings-pill.is-online {
+    color: var(--text-success);
+    border-color: rgba(21, 128, 61, 0.32);
+    background: var(--primary-muted);
+}
+
+.settings-pill.is-offline {
+    color: var(--text-muted);
+}
+
+.settings-sync-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.35rem;
+}
+
+.settings-sync-result {
+    margin-top: 0.6rem;
+    font-size: 0.79rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.settings-sync-result:empty {
+    display: none;
+}
+
+.settings-sync-result.is-ok {
+    color: var(--text-success);
+    font-weight: 600;
+}
+
+.settings-sync-result.is-error {
+    color: var(--icon-fg-red);
+    font-weight: 600;
+}
+
+.settings-sync-progress {
+    height: 4px;
+    margin-top: 0.75rem;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--border-subtle);
+}
+
+.settings-sync-progress[hidden] {
+    display: none;
+}
+
+.settings-sync-progress-fill {
+    display: block;
+    height: 100%;
+    width: 35%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    animation: settingsSyncSlide 1.15s ease-in-out infinite;
+}
+
+@keyframes settingsSyncSlide {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(300%); }
+}
+
+.settings-select {
+    padding: 0.5rem 0.7rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--surface);
+    color: var(--text-dark);
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.settings-note {
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+}
+
+.settings-note a {
+    color: var(--primary-light);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.settings-note a:hover {
+    text-decoration: underline;
+}
+
+.settings-status {
+    min-height: 1.1rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-success);
+}
+
+.settings-about-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--text-dark);
+}
+
+.settings-about-list dt {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.settings-about-list dd {
+    margin-bottom: 0.35rem;
+}
+
+/* --- Footer --- */
+.settings-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 1.35rem;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-secondary);
+}
+
+.settings-footer-text {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+/* --- Responsive: tabs become a horizontal strip --- */
+@media (max-width: 640px) {
+    .settings-backdrop {
+        padding: 0;
+        align-items: flex-end;
+    }
+
+    .settings-dialog {
+        width: 100%;
+        max-height: 92vh;
+        border-radius: 16px 16px 0 0;
+    }
+
+    .settings-body {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .settings-nav {
+        flex-direction: row;
+        gap: 0.35rem;
+        padding: 0.6rem 0.75rem;
+        border-right: 0;
+        border-bottom: 1px solid var(--border-subtle);
+        overflow-x: auto;
+    }
+
+    .settings-tab {
+        width: auto;
+        flex-shrink: 0;
+        padding: 0.5rem 0.7rem;
+    }
+
+    .settings-choices {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .settings-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

@@ -3,14 +3,21 @@
 
     const THEME_STORAGE_KEY = 'smvdu_floris_theme';
     const VALID_THEMES = new Set(['dark', 'light']);
+    const THEME_PREFERENCES = new Set(['dark', 'light', 'system']);
+    const APP_VERSION = '3.4.0';
 
-    function getStoredTheme() {
+    function getStoredPreference() {
         try {
             const storedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-            return VALID_THEMES.has(storedTheme) ? storedTheme : null;
+            return THEME_PREFERENCES.has(storedTheme) ? storedTheme : null;
         } catch (error) {
             return null;
         }
+    }
+
+    function getStoredTheme() {
+        const preference = getStoredPreference();
+        return VALID_THEMES.has(preference) ? preference : null;
     }
 
     function getSystemTheme() {
@@ -23,48 +30,21 @@
         return getStoredTheme() || getSystemTheme();
     }
 
-    function setThemeIconState(theme) {
-        const button = document.getElementById('themeToggleBtn');
-
-        if (!button) {
-            return;
-        }
-
-        const icon = button.querySelector('i');
-
-        if (!icon) {
-            return;
-        }
-
-        icon.classList.toggle('fa-sun', theme === 'dark');
-        icon.classList.toggle('fa-moon', theme !== 'dark');
-
-        button.setAttribute(
-            'aria-label',
-            theme === 'dark'
-                ? 'Switch to light mode'
-                : 'Switch to dark mode'
-        );
-
-        button.setAttribute(
-            'title',
-            theme === 'dark'
-                ? 'Switch to light mode'
-                : 'Switch to dark mode'
-        );
-    }
-
     function applyTheme(theme, persist = false) {
-        const nextTheme = VALID_THEMES.has(theme)
-            ? theme
+        const preference = THEME_PREFERENCES.has(theme) ? theme : 'system';
+        const nextTheme = VALID_THEMES.has(preference)
+            ? preference
             : getSystemTheme();
 
         document.documentElement.setAttribute('data-theme', nextTheme);
-        setThemeIconState(nextTheme);
 
         if (persist) {
             try {
-                localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+                if (preference === 'system') {
+                    localStorage.removeItem(THEME_STORAGE_KEY);
+                } else {
+                    localStorage.setItem(THEME_STORAGE_KEY, preference);
+                }
             } catch (error) {
                 // Ignore storage errors.
             }
@@ -75,6 +55,22 @@
 
     // Apply the theme as soon as this shared script loads.
     applyTheme(getInitialTheme());
+
+    /*
+     * Shared theme API (used by the Settings panel and future surfaces).
+     */
+    window.GreenAtlas = Object.assign(window.GreenAtlas || {}, {
+        version: APP_VERSION,
+        theme: {
+            get: () =>
+                document.documentElement.getAttribute('data-theme') ||
+                getSystemTheme(),
+            getPreference: () => getStoredPreference() || 'system',
+            set: (theme, persist = true) => applyTheme(theme, persist),
+            sync: () => applyTheme(getStoredPreference() || 'system'),
+            system: getSystemTheme
+        }
+    });
 
     // Shared HTML escaping helper.
     window.escapeHtml = function escapeHtml(value) {
@@ -100,7 +96,7 @@
         if (isTauriApp && window.history.length > 1) {
             const headerControls =
                 document.querySelector('.header-controls') ||
-                document.getElementById('themeToggleBtn')?.parentElement ||
+                document.getElementById('settingsBtn')?.parentElement ||
                 document.querySelector('.home-header');
 
             if (headerControls && !document.getElementById('tauriBackBtn')) {
@@ -148,7 +144,6 @@
         const menuBtn = document.getElementById('btn-toggle-menu');
         const navDrawer = document.getElementById('retractable-nav-drawer');
         const menuIcon = document.getElementById('menu-icon');
-        const themeToggleBtn = document.getElementById('themeToggleBtn');
 
         if (menuBtn && navDrawer) {
             let closeTimer = null;
@@ -195,13 +190,11 @@
                 }
             });
 
-            // Close when clicking anywhere outside, EXCEPT when clicking the theme toggle button
+            // Close when clicking anywhere outside the drawer.
             document.addEventListener('click', (e) => {
-                const clickedThemeToggle = themeToggleBtn && (themeToggleBtn === e.target || themeToggleBtn.contains(e.target));
                 if (
                     !navDrawer.contains(e.target) &&
-                    !menuBtn.contains(e.target) &&
-                    !clickedThemeToggle
+                    !menuBtn.contains(e.target)
                 ) {
                     closeDrawer();
                 }
@@ -261,23 +254,6 @@
         window.addEventListener('smvdu:datachanged', syncHomeTelemetry);
 
         /*
-         * Theme toggle handler.
-         */
-        themeToggleBtn?.addEventListener('click', () => {
-            const currentTheme =
-                document.documentElement.getAttribute('data-theme') ||
-                getSystemTheme();
-
-            const nextTheme =
-                currentTheme === 'dark'
-                    ? 'light'
-                    : 'dark';
-
-            // Changing theme retains whatever open state the nav drawer has
-            applyTheme(nextTheme, true);
-        });
-
-        /*
          * Synchronize theme changes between open tabs/windows.
          */
         window.addEventListener('storage', (event) => {
@@ -315,7 +291,9 @@
    PAGE & WINDOW TRANSITIONS
    ========================================================= */
 (() => {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotion =
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        document.documentElement.getAttribute('data-motion') === 'reduce';
 
     if (!reduceMotion) {
         document.body.classList.add('page-enter');
@@ -365,5 +343,53 @@
         if (event.persisted) {
             document.body.classList.remove('page-exit');
         }
+    });
+
+    /* ------------------------------------------------------------------
+       Desktop (Tauri) shell: send external links to the system browser
+       ------------------------------------------------------------------
+       The packaged app bundles these same pages. Release/download links
+       (e.g. the Download App page) must not navigate the WebView away
+       from the atlas, so they are handed to the Rust `open_external`
+       command, which launches the OS default browser. */
+    const desktopInvoke =
+        window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === 'function'
+            ? window.__TAURI__.core.invoke.bind(window.__TAURI__.core)
+            : null;
+
+    const isDesktopApp = Boolean(desktopInvoke || window.__TAURI_INTERNALS__);
+
+    function openInSystemBrowser(url) {
+        if (desktopInvoke) {
+            return desktopInvoke('open_external', { url }).catch((error) => {
+                console.error('[Green Atlas] open_external failed:', error);
+                window.open(url, '_blank', 'noopener');
+            });
+        }
+        window.open(url, '_blank', 'noopener');
+        return Promise.resolve();
+    }
+
+    if (isDesktopApp) {
+        document.addEventListener(
+            'click',
+            (event) => {
+                const link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+                if (!link) return;
+
+                const href = link.getAttribute('href') || '';
+                if (!/^https?:\/\//i.test(href)) return;
+
+                event.preventDefault();
+                event.stopPropagation();
+                openInSystemBrowser(href);
+            },
+            true
+        );
+    }
+
+    window.GreenAtlas = Object.assign(window.GreenAtlas || {}, {
+        isDesktopApp,
+        openInSystemBrowser
     });
 })();

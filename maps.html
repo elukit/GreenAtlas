@@ -4,20 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-qniwu46ODIC4rO19xw/cZGBTXKro7w2Y8PqLPO2aABE=' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https://server.arcgisonline.com https://unpkg.com https://cdnjs.cloudflare.com https://api.qrserver.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' data: blob: https://fonts.googleapis.com https://fonts.gstatic.com https://server.arcgisonline.com https://api.qrserver.com; worker-src 'self'; manifest-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://tile.opentopomap.org https://*.tile.opentopomap.org https://server.arcgisonline.com; font-src 'self' data:; connect-src 'self' data: blob: https://tile.openstreetmap.org https://tile.opentopomap.org https://*.tile.opentopomap.org https://server.arcgisonline.com https://api.github.com https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'">
     <title>Vegetation GIS Maps — SMVDU Green Atlas | Digital Herbarium</title>
 
-    <!-- Instant Theme Loader: Place this BEFORE your CSS links -->
-    <script>
-        (function() {
-            var saved = localStorage.getItem('smvdu_floris_theme');
-            var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            document.documentElement.setAttribute('data-theme', theme);
-        })();
-    </script>
+    <!-- First-paint preferences (theme + motion). External file so the CSP can stay script-src 'self'. -->
+    <script src="js/theme-init.js"></script>
+
+<!-- Startup loading screen: styled before the first paint, lifted once the catalogue is ready. -->
+<link rel="stylesheet" href="css/boot.css">
+<script src="js/boot.js"></script>
 
     <meta name="description" content="Spatial canopy stratification, microclimate sectors, and geocoded taxa of Shri Mata Vaishno Devi University.">
     <meta name="theme-color" content="#1e4620">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="manifest.json">
@@ -25,20 +24,19 @@
     <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
     <link rel="apple-touch-icon" href="icons/icon-192x192.png">
 
-    <!-- Fonts & Icons -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <!-- Typography & icons — self-hosted (no Google Fonts / Font Awesome CDN requests) -->
+    <link rel="stylesheet" href="css/fonts.css">
+    <link rel="stylesheet" href="css/icons.css">
 
     <!-- Leaflet & MarkerCluster CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha512-Zcn6bjR/8RZbLEpLIeOwNtzREBAJnUKESxces60Mpoj+2okopSAcSUIUOseddDm0cxnGQzxIR7vJgsLZbdLE3w==" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha512-mQ77VzAakzdpWdgfL/lM1ksNy89uFgibRQANsNneSTMD/bj0Y/8+94XMwYhnbzx8eki2hrbPpDm0vD0CiT2lcg==" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" integrity="sha512-6ZCLMiYwTeli2rVh3XAPxy3YoR5fVxGdH/pz+KMCzRY2M65Emgkw00Yqmhh8qLGeYQ3LbVZGdmOX9KUjSKr0TA==" crossorigin="anonymous">
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+    <link rel="stylesheet" href="vendor/leaflet/markercluster/MarkerCluster.css">
+    <link rel="stylesheet" href="vendor/leaflet/markercluster/MarkerCluster.Default.css">
 
     <!-- Master CSS & Maps-Specific CSS -->
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/maps.css">
+    <link rel="stylesheet" href="css/settings.css">
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -57,8 +55,8 @@
             </a>
 
             <!-- Theme Toggle Button -->
-            <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="Toggle Light/Dark Mode" title="Toggle Light/Dark Mode">
-                <i class="fa-solid fa-moon" id="themeIcon"></i>
+            <button type="button" id="settingsBtn" class="theme-toggle-btn" aria-label="Open settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsModal">
+                <i class="fa-solid fa-gear"></i>
             </button>
         </div>
 
@@ -70,6 +68,7 @@
                 <li><a href="maps.html" class="active"><i class="fa-solid fa-map-location-dot"></i> Vegetation Maps</a></li>
                 <li><a href="research.html"><i class="fa-solid fa-seedling"></i> Sustainability &amp; Audit</a></li>
                 <li><a href="safety.html"><i class="fa-solid fa-shield-halved"></i> Toxicity &amp; Safety</a></li>
+                <li><a href="download.html"><i class="fa-solid fa-download"></i> Download App</a></li>
             </ul>
         </nav>
     </header>
@@ -114,7 +113,7 @@
                     <span class="static-badge">static</span>
                 </div>
                 <div class="stat-value" id="map-stat-campus-area">—</div>
-                <div class="density-meta">Working boundary derived from supplied sector extents</div>
+                <div class="density-meta">Official OSM boundary (way 304758845)</div>
             </div>
         </div>
 
@@ -152,8 +151,12 @@
                         <div id="map-settings-dropdown" class="map-settings-dropdown" style="display: none;">
                             <div class="dropdown-section">
                                 <div class="dropdown-label">Basemap View</div>
+                                <div class="dropdown-hint">Keyless basemaps. Street and Topographic tiles come from OpenStreetMap volunteers — light browser use only. The Atlas grid needs no network.</div>
+                                <button type="button" class="layer-option" id="layer-btn-atlas" data-layer="atlas">
+                                    <i class="fa-solid fa-layer-group" style="color: var(--primary-light); width: 16px; text-align: center;"></i> Atlas Grid (offline)
+                                </button>
                                 <button type="button" class="layer-option active" id="layer-btn-street" data-layer="street">
-                                    <i class="fa-solid fa-road" style="color: var(--primary); width: 16px; text-align: center;"></i> Street View
+                                    <i class="fa-solid fa-road" style="color: var(--primary); width: 16px; text-align: center;"></i> Street Map
                                 </button>
                                 <button type="button" class="layer-option" id="layer-btn-satellite" data-layer="satellite">
                                     <i class="fa-solid fa-satellite" style="color: #0284c7; width: 16px; text-align: center;"></i> Satellite Imagery
@@ -210,7 +213,7 @@
                             </div>
                             <div class="meta-row">
                                 <span class="meta-key">Area &amp; Elevation</span>
-                                <span class="meta-val font-mono" id="sidebar-area">~190 Hectares // ~780m – 880m MSL</span>
+                                <span class="meta-val font-mono" id="sidebar-area">—</span>
                             </div>
                             <div class="meta-row">
                                 <span class="meta-key">Substrate &amp; Soil</span>
@@ -218,7 +221,7 @@
                             </div>
                             <div class="meta-row">
                                 <span class="meta-key">Documented Species</span>
-                                <span class="meta-val font-mono" id="sidebar-specimen-count" style="font-weight: 700; color: var(--primary);">116 Mapped Taxa</span>
+                                <span class="meta-val font-mono" id="sidebar-specimen-count" style="font-weight: 700; color: var(--primary);">—</span>
                             </div>
                         </div>
                     </div>
@@ -338,6 +341,7 @@
                     <li><a href="maps.html">Vegetation Maps</a></li>
                     <li><a href="research.html">Sustainability &amp; Audit</a></li>
                     <li><a href="safety.html">Toxicity &amp; Safety</a></li>
+                    <li><a href="download.html">Download App</a></li>
                 </ul>
             </div>
             <div class="footer-col">
@@ -348,14 +352,18 @@
     </footer>
 
     <!-- Leaflet & Clustering Scripts -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha512-BwHfrr4c9kmRkLw6iXFdzcdWV/PGkVgiIyIWLLlTSXzWQzxuSg4DiQUCpauz/EWjgk5TYQqX/kvn9pG1NpYfqg==" crossorigin="anonymous"></script>
-    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha512-OFs3W4DIZ5ZkrDhBFtsCP6JXtMEDGmhl0QPlmWYBJay40TT1n3gt2Xuw8Pf/iezgW9CdabjkNChRqozl/YADmg==" crossorigin="anonymous"></script>
+    <script src="vendor/leaflet/leaflet.js"></script>
+    <script src="vendor/leaflet/markercluster/leaflet.markercluster.js"></script>
     <!-- WGS84 ellipsoidal geodesy -->
-    <script src="https://unpkg.com/geographiclib@1.52.1/geographiclib.min.js" integrity="sha512-VPGkz0PoUM3zhBb29QOR2264ffCNr89ukJUvE24OCVBtb8382uReUmXVCKALhp/I/njcfgjBYr3vzeIIsoZ4IA==" crossorigin="anonymous"></script>
+    <script src="vendor/geographiclib.min.js"></script>
 
     <!-- Global Scripts -->
     <script src="js/data.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/settings.js"></script>
+<script src="js/data-sync.js"></script>
+    <script src="js/app-update.js"></script>
+    <script src="js/maps-offline.js"></script>
     <script src="js/maps-core.js"></script>
     <script src="js/maps-controls.js"></script>
 </body>

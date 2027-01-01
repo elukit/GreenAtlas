@@ -1,0 +1,23 @@
+{
+  "name": "smvdu-green-atlas-desktop",
+  "version": "3.4.0",
+  "description": "SMVDU Green Atlas desktop shell (Tauri v2) — wraps the GreenAtlas website for Windows (x64/x86/ARM64) and Linux (deb/rpm/AppImage, x64/arm64)",
+  "main": "index.js",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "build:linux": "tauri build --bundles deb,rpm,appimage",
+    "build:windows": "tauri build --bundles nsis,msi",
+    "build:windows:arm64": "tauri build --target aarch64-pc-windows-msvc --bundles nsis",
+    "build:windows:x86": "tauri build --target i686-pc-windows-msvc --bundles nsis,msi",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "Ekansh Kaul",
+  "license": "GPL-3.0-or-later",
+  "type": "commonjs",
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.12.6"
+  }
+}

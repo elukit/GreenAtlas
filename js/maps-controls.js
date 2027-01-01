@@ -8,7 +8,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!GIS) return;
 
     const {
-        map, mapElement, basemaps, campusCenter: CAMPUS_CENTER, defaultZoom: DEFAULT_ZOOM,
+        map, mapElement, basemaps, defaultBasemapId, isDesktopApp,
+        campusCenter: CAMPUS_CENTER, defaultZoom: DEFAULT_ZOOM,
+        campusBoundaryLayer, campusBoundarySource,
         campusAreaM2: totalCampusAreaM2, campusPerimeterM: totalCampusPerimeterM,
         sectorDefinitions: SECTOR_DEFINITIONS, sectorPolygonMap, markerCluster,
         renderMapMarkers, formatArea, formatLength, isValidCoordinate, getAllSpecimenMarkers,
@@ -95,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (targetZone === 'ALL' || targetZone === key) {
                 poly.setStyle(targetZone === key
                     ? { color: '#ffffff', weight: 4, fillOpacity: 0.45 }
-                    : { color: SECTOR_DEFINITIONS[key].color, weight: 2, fillOpacity: 0.18 });
+                    : { color: SECTOR_DEFINITIONS[key].color, weight: 1.5, fillOpacity: 0.16 });
             } else {
                 poly.setStyle({ color: '#9ca3af', weight: 1, fillOpacity: 0.08 });
             }
@@ -104,7 +106,17 @@ document.addEventListener('DOMContentLoaded', () => {
         setActiveZoneUI(targetZone);
 
         if (targetZone === 'ALL') {
-            if (!restoreViewport) map.flyTo(CAMPUS_CENTER, DEFAULT_ZOOM, { duration: 0.8 });
+            if (!restoreViewport) {
+                if (campusBoundaryLayer?.getBounds) {
+                    map.flyToBounds(campusBoundaryLayer.getBounds(), {
+                        padding: [24, 24],
+                        maxZoom: 16,
+                        duration: 0.8
+                    });
+                } else {
+                    map.flyTo(CAMPUS_CENTER, DEFAULT_ZOOM, { duration: 0.8 });
+                }
+            }
             renderMapMarkers(allRecords);
             if (elStatCount) elStatCount.textContent = mappedRecords.length;
             if (elStatCountMeta) elStatCountMeta.textContent = `${mappedRecords.length} mapped of ${allRecords.length} catalogued`;
@@ -248,6 +260,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // Declared up here because the basemap preference is applied during this
+    // module's first pass, before the field-state helpers further down run.
+    const STORAGE_KEY = 'smvdu_floris_map_session';
+
+    // OpenStreetMap's volunteer tile servers do not permit bundled apps, so the
+    // packaged desktop build never requests them (see js/maps-core.js).
+    const OSM_HOSTED_LAYERS = ['street', 'topo'];
+
+    function isBasemapAvailable(layerId) {
+        if (!layerId || !Object.hasOwn(basemaps, layerId)) return false;
+        return !(isDesktopApp && OSM_HOSTED_LAYERS.includes(layerId));
+    }
+
     function switchBasemap(layer, btn) {
         Object.values(basemaps).forEach(l => { if (map.hasLayer(l)) map.removeLayer(l); });
         layer.addTo(map);
@@ -260,12 +285,65 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     settingsDropdown?.querySelectorAll('[data-layer]').forEach(btn => {
-        btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
+        const layerType = btn.getAttribute('data-layer');
+        const available = isBasemapAvailable(layerType);
+        const active = layerType === defaultBasemapId;
+
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+
+        if (!available) {
+            btn.disabled = true;
+            btn.title = 'Unavailable in the desktop app: OpenStreetMap volunteer tile servers do not permit bundled apps.';
+        }
+
         btn.addEventListener('click', () => {
-            const layerType = btn.getAttribute('data-layer');
-            if (layerType && basemaps[layerType]) switchBasemap(basemaps[layerType], btn);
+            if (!isBasemapAvailable(layerType)) return;
+            switchBasemap(basemaps[layerType], btn);
             if (settingsDropdown) settingsDropdown.style.display = 'none';
         });
+    });
+
+    // Default basemap preference (Settings > Map), applied on load and live.
+    const BASEMAP_PREF_KEY = 'smvdu_floris_basemap';
+
+    function applyBasemapPreference(layerId) {
+        if (!isBasemapAvailable(layerId)) return;
+        const btn = document.querySelector(`#map-settings-dropdown [data-layer="${layerId}"]`);
+        switchBasemap(basemaps[layerId], btn);
+    }
+
+    // Deferred to a microtask: switching the basemap saves the field session,
+    // and the pinpoint/session `let`s further down this module are not
+    // initialised yet while this first pass is still running.
+    queueMicrotask(() => {
+        try {
+            const preferredBasemap = localStorage.getItem(BASEMAP_PREF_KEY);
+            if (preferredBasemap && preferredBasemap !== defaultBasemapId) {
+                applyBasemapPreference(preferredBasemap);
+            }
+        } catch (error) {
+            // Ignore storage errors; the default basemap stays active.
+        }
+    });
+
+    window.addEventListener('smvdu:basemap-preference', (event) => {
+        applyBasemapPreference(event.detail?.id);
+    });
+
+    // A tile server refused our requests (HTTP 403 "Access blocked", quota or a
+    // firewall). Drop to the offline Atlas grid so the map is never left blank.
+    window.addEventListener('smvdu:basemap-unreachable', (event) => {
+        const failedId = event.detail?.id;
+        if (!failedId || failedId === 'atlas') return;
+        const atlasBtn = document.querySelector('#map-settings-dropdown [data-layer="atlas"]');
+        switchBasemap(basemaps.atlas, atlasBtn);
+        try {
+            localStorage.setItem(BASEMAP_PREF_KEY, 'atlas');
+        } catch (error) {
+            // Storage is optional; the fallback still applies for this session.
+        }
+        showMapNotification('The map tile server refused the request (HTTP 403). Switched to the offline Atlas grid.', 'warning');
     });
 
     // ----------------------------------------------------
@@ -381,7 +459,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (activeZone === 'ALL') {
             features.push(buildPolygonFeature('SMVDU Campus Boundary', GIS.campusBoundary, {
                 featureType: 'campus-boundary',
-                boundaryStatus: 'working-derived-boundary'
+                boundaryStatus: 'official-osm-boundary',
+                boundarySource: 'OpenStreetMap way 304758845',
+                boundaryLicense: campusBoundarySource?.license || '© OpenStreetMap contributors, ODbL 1.0',
+                areaM2: totalCampusAreaM2,
+                perimeterM: totalCampusPerimeterM
             }));
             Object.entries(SECTOR_DEFINITIONS).forEach(([name, info]) => {
                 features.push(buildPolygonFeature(name, info.bounds, {
@@ -500,8 +582,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // ----------------------------------------------------
     // Field state resilience
     // ----------------------------------------------------
-    const STORAGE_KEY = 'smvdu_floris_map_session';
-
     function saveFieldState() {
         try {
             const c = map.getCenter();
@@ -510,7 +590,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 lng: c.lng,
                 zoom: map.getZoom(),
                 activeZone: zoneButtons.find(z => z.btn?.classList.contains('active'))?.zone || 'ALL',
-                activeBasemap: document.querySelector('#map-settings-dropdown [data-layer].active')?.getAttribute('data-layer') || 'street',
+                activeBasemap: document.querySelector('#map-settings-dropdown [data-layer].active')?.getAttribute('data-layer') || defaultBasemapId,
                 pinpointActive: isPinpointActive,
                 pinpointCoords: pinpointCoordsValue,
                 timestamp: Date.now()
@@ -570,7 +650,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     isValidCoordinate([Number(saved.lat), Number(saved.lng)]);
                 if (hasViewport) map.setView([Number(saved.lat), Number(saved.lng)], Number(saved.zoom) || DEFAULT_ZOOM);
 
-                if (saved.activeBasemap && Object.hasOwn(basemaps, saved.activeBasemap)) {
+                if (isBasemapAvailable(saved.activeBasemap)) {
                     const layerBtn = document.querySelector(`#map-settings-dropdown [data-layer="${saved.activeBasemap}"]`);
                     switchBasemap(basemaps[saved.activeBasemap], layerBtn);
                 }

@@ -1105,3 +1105,202 @@ body.page-enter {
         transition: none;
     }
 }
+
+/* =========================================================
+   DESKTOP SELF-UPDATE BAR (js/app-update.js)
+   Slim bottom bar shown only inside the packaged Tauri app.
+   ========================================================= */
+.app-update-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 1.25rem;
+    transform: translateX(-50%);
+    z-index: 4000;
+    width: min(680px, calc(100vw - 2rem));
+    padding: 0.85rem 1rem;
+    background: var(--surface, #ffffff);
+    color: var(--text-dark, #2c221e);
+    border: 1px solid var(--border-color, #e6dfd5);
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg, 0 10px 15px -3px rgba(0, 0, 0, 0.12));
+    animation: appUpdateSlideIn 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-update-bar[hidden] {
+    display: none;
+}
+
+.app-update-inner {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.app-update-icon {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 3px solid var(--primary-muted, #dcfce7);
+    border-top-color: var(--primary, #1e4620);
+    animation: appUpdateSpin 900ms linear infinite;
+}
+
+.app-update-bar[data-phase="relaunching"] .app-update-icon {
+    animation-duration: 600ms;
+}
+
+.app-update-bar[data-phase="error"] .app-update-icon {
+    border-color: #fecaca;
+    border-top-color: var(--icon-fg-red, #dc2626);
+    animation: none;
+}
+
+.app-update-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.app-update-title {
+    margin: 0;
+    font-size: 0.86rem;
+    font-weight: 650;
+    letter-spacing: 0.005em;
+    color: var(--text-heading, #111827);
+}
+
+.app-update-detail {
+    margin: 0.15rem 0 0;
+    font-size: 0.78rem;
+    color: var(--text-muted, #6b7280);
+    font-variant-numeric: tabular-nums;
+}
+
+.app-update-track {
+    position: relative;
+    margin-top: 0.55rem;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-hover, #f4f1ec);
+    overflow: hidden;
+}
+
+.app-update-fill {
+    position: relative;
+    height: 100%;
+    width: 0%;
+    border-radius: inherit;
+    overflow: hidden;
+    background: linear-gradient(90deg, var(--primary, #1e4620), var(--primary-light, #2d6a4f));
+    transition: width 220ms ease-out;
+}
+
+.app-update-fill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    transform: translateX(-100%);
+    animation: appUpdateShimmer 1.4s ease-in-out infinite;
+}
+
+.app-update-track.is-indeterminate .app-update-fill {
+    width: 40%;
+    transition: none;
+    animation: appUpdateIndeterminate 1.25s ease-in-out infinite;
+}
+
+.app-update-bar[data-phase="relaunching"] .app-update-track {
+    background: var(--primary-muted, #dcfce7);
+}
+
+.app-update-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex: 0 0 auto;
+}
+
+.app-update-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.42rem 0.8rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #ffffff;
+    background: var(--primary, #1e4620);
+    border: 1px solid transparent;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease;
+}
+
+.app-update-btn:hover {
+    background: var(--primary-hover, #143216);
+}
+
+.app-update-btn-ghost {
+    color: var(--text-dark, #2c221e);
+    background: transparent;
+    border-color: var(--border-color, #e6dfd5);
+}
+
+.app-update-btn-ghost:hover {
+    background: var(--bg-hover, #f4f1ec);
+}
+
+.app-update-btn[hidden] {
+    display: none;
+}
+
+@keyframes appUpdateSlideIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 16px);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+@keyframes appUpdateSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes appUpdateShimmer {
+    to {
+        transform: translateX(100%);
+    }
+}
+
+@keyframes appUpdateIndeterminate {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(260%);
+    }
+}
+
+@media (max-width: 560px) {
+    .app-update-bar {
+        bottom: 0.75rem;
+        padding: 0.75rem 0.85rem;
+    }
+    .app-update-icon {
+        width: 26px;
+        height: 26px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-update-bar {
+        animation: none;
+    }
+    .app-update-fill::after {
+        animation: none;
+    }
+}

@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [3.4.0] - 2027-01-01
+
+### Added
+- **Desktop self-update (`ga-app/src-tauri`, `js/app-update.js`):** The packaged app checks the signed Tauri update feed on launch and from **Settings → About → Check for app updates**. When a newer release exists it shows a download progress bar, verifies the minisign signature, installs the update, announces that the app will relaunch and then restarts itself.
+- **Settings panel (`js/settings.js`, `css/settings.css`):** Theme, motion, default basemap, dataset sync and app information consolidated behind the settings button.
+- **Download Center (`download.html`, `js/download.js`, `css/download.css`):** Lists the installers published on the latest GitHub Release and detects the desktop runtime.
+- **Dataset sync hardening (`js/data-sync.js`, `js/data.js`):** Sync manifests must carry a SHA-256 checksum for every file, paths are restricted to the repository's `data/` folder, downloads are capped in size, remote files are only fetched over HTTPS from the project's own GitHub raw host, and records are sanitised before they reach the local database.
+
+### Changed
+- **Version alignment:** Web pages, the service worker cache (`smvdu-green-atlas-v3.4.0`), desktop manifests (`package.json`, `Cargo.toml`, `tauri.conf.json`) and documentation all report **3.4.0**.
+- **Self-hosted assets:** Fonts, icons and Leaflet are served from `vendor/` and `icons/`; no CDN requests remain.
+- **Root `.gitignore`:** Build output (`ga-app/dist`, `ga-app/release`, `src-tauri/target`), dependencies (`node_modules`), virtual environments and editor folders are ignored.
+
 ## [3.2.0] - 2026-11-20
 
 ### Added

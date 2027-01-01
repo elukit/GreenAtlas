@@ -1,0 +1,71 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SMVDU Green Atlas",
+  "version": "3.4.0",
+  "identifier": "edu.smvdu.greenatlas",
+  "build": {
+    "beforeDevCommand": "node scripts/prepare-frontend.mjs",
+    "beforeBuildCommand": "node scripts/prepare-frontend.mjs",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "SMVDU Green Atlas",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 900,
+        "minHeight": 640,
+        "resizable": true,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "createUpdaterArtifacts": true,
+    "category": "Education",
+    "publisher": "SMVDU Green Atlas",
+    "copyright": "© 2026 Ekansh Kaul — SMVDU Green Atlas (GPL-3.0)",
+    "shortDescription": "SMVDU Green Atlas — campus digital herbarium and GIS portal",
+    "longDescription": "Offline-capable digital herbarium, vascular flora database, and spatial GIS vegetation atlas for Shri Mata Vaishno Devi University, Kakryal, Katra.",
+    "homepage": "https://elukit.github.io/GreenAtlas/",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "linux": {
+      "deb": {
+        "section": "education"
+      },
+      "rpm": {
+        "release": "1"
+      }
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/elukit/GreenAtlas/releases/latest/download/latest.json"
+      ],
+      "pubkey": "",
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}
