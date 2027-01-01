@@ -11,11 +11,11 @@
  * Shri Mata Vaishno Devi University, Kakryal, Katra
  */
 
-const VERSION = '3.4.1';
+const VERSION = '3.4.2';
 /* Bump when shell assets change without an app-version change, so returning
    clients purge stale scripts instead of mixing an old js/data.js with a new
    js/data-sync.js. */
-const CACHE_REVISION = '6';
+const CACHE_REVISION = '0';
 const CACHE_NAME = `smvdu-green-atlas-v${VERSION}-r${CACHE_REVISION}`;
 /* The offline map pack keeps a stable, unversioned name on purpose: its
    contents are provider imagery, not app code, so an app update must never

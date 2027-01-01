@@ -4,7 +4,7 @@
     const THEME_STORAGE_KEY = 'smvdu_floris_theme';
     const VALID_THEMES = new Set(['dark', 'light']);
     const THEME_PREFERENCES = new Set(['dark', 'light', 'system']);
-    const APP_VERSION = '3.4.0';
+    const APP_VERSION = '3.4.2';
 
     function getStoredPreference() {
         try {

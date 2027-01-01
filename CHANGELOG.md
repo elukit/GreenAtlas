@@ -10,6 +10,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 _No unreleased changes._
 
+## [3.4.2] - 2027-01-01
+
+### Added
+- **Terrain Relief basemap (`js/maps-core.js`, `js/maps-controls.js`, `maps.html`, `js/settings.js`):** a fifth keyless Esri layer (`World_Terrain_Base`, capped at its native z13) is now selectable from the map layer switcher and the default-basemap setting, alongside Atlas Grid, Street, Topographic and Satellite.
+
+### Fixed
+- **Street/Topographic blank tiles past zoom 17 in the packaged app (`js/maps-core.js`):** the shipped v3.4.1 desktop build predates this fix, so both layers now ship with `maxNativeZoom: 17` (Terrain 13) and Leaflet upscales the last real tile instead of showing blank placeholders.
+- **Version alignment:** web pages (`js/main.js`, `js/settings.js`, `js/download.js`), the service-worker cache (`smvdu-green-atlas-v3.4.2-r0`), desktop manifests (`package.json`, `package-lock.json`, `Cargo.toml`, `Cargo.lock`, `tauri.conf.json`) and documentation all report **3.4.2**.
+
 ## [3.4.1] - 2027-01-01
 
 ### Fixed

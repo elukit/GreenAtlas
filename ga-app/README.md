@@ -4,8 +4,10 @@ Native desktop wrapper around the same static website (`index.html`, `css/`, `js
 that powers <https://elukit.github.io/GreenAtlas/>. The app lives in `ga-app/`
 inside the repository, next to the website files, so GitHub Actions can build the
 installers for every platform and publish them to GitHub Releases.
-Version **3.4.1** adds signed **in-app updates** to the desktop shell and keeps
-the **Download App** navigation entry: external links (GitHub Releases
+Version **3.4.2** adds the **Esri Terrain Relief** basemap and caps
+Street/Topographic native zoom at 17 so tiles upscale instead of blanking.
+It keeps the signed **in-app updates** of the desktop shell and the
+**Download App** navigation entry: external links (GitHub Releases
 installers) are handed to the OS default browser through the Rust
 `open_external` command, so the WebView never navigates away from the atlas.
 
@@ -27,8 +29,8 @@ fresh `SMVDU.Green.Atlas_<version>_amd64.AppImage` does nothing at all (no
 window, no error). Fix it once per download:
 
 ```bash
-chmod +x SMVDU.Green.Atlas_3.4.1_amd64.AppImage   # exact name of the file you saved
-./SMVDU.Green.Atlas_3.4.1_amd64.AppImage          # first run from a terminal
+chmod +x SMVDU.Green.Atlas_3.4.2_amd64.AppImage   # exact name of the file you saved
+./SMVDU.Green.Atlas_3.4.2_amd64.AppImage          # first run from a terminal
 ```
 
 In the file manager the same thing is *right-click → Properties → Permissions →
@@ -56,7 +58,7 @@ Other causes of a silent no-op, in order of likelihood:
 | Window opens but stays blank/white on NVIDIA | WebKitGTK DMA-BUF renderer | `WEBKIT_DISABLE_DMABUF_RENDERER=1 ./<file>.AppImage` |
 
 The `.deb` package has none of these failure modes and is the recommended
-install on Ubuntu / Debian / Mint: `sudo apt install ./SMVDU.Green.Atlas_3.4.1_amd64.deb`.
+install on Ubuntu / Debian / Mint: `sudo apt install ./SMVDU.Green.Atlas_3.4.2_amd64.deb`.
 
 ## Build locally
 

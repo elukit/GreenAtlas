@@ -2,9 +2,9 @@
 
 > **Identify • Document • Map • Connect**
 
-[![Release](https://img.shields.io/badge/Release-v3.4.1-10b981.svg)](https://github.com/elukit/GreenAtlas/releases/tag/v3.4.1)
+[![Release](https://img.shields.io/badge/Release-v3.4.2-10b981.svg)](https://github.com/elukit/GreenAtlas/releases/tag/v3.4.2)
 [![Live Portal](https://img.shields.io/badge/Live%20Portal-GitHub%20Pages-1e4620.svg)](https://elukit.github.io/GreenAtlas/)
-[![Desktop](https://img.shields.io/badge/Desktop-Windows%20x64%20%7C%20x86%20%7C%20ARM64%20%7C%20Linux-0284c7.svg)](https://github.com/elukit/GreenAtlas/releases/tag/v3.4.1)
+[![Desktop](https://img.shields.io/badge/Desktop-Windows%20x64%20%7C%20x86%20%7C%20ARM64%20%7C%20Linux-0284c7.svg)](https://github.com/elukit/GreenAtlas/releases/tag/v3.4.2)
 [![Architecture](https://img.shields.io/badge/Architecture-Static%20PWA%20%2B%20Tauri%20v2-b5835a.svg)](#-tech-stack--architecture)
 [![License](https://img.shields.io/badge/License-GPLv3-6b7280.svg)](LICENSE)
 
@@ -15,12 +15,12 @@
 ## 🌐 Live Portal & Desktop Downloads
 
 * **Web Application (PWA):** [elukit.github.io/GreenAtlas](https://elukit.github.io/GreenAtlas/)
-* **Desktop App (`v3.4.1`):** Installers are published on the [GitHub Releases](https://github.com/elukit/GreenAtlas/releases/tag/v3.4.1) page and listed on the in-app **Download App** page:
-  * **Windows 64-bit (`x64` — Intel/AMD):** `SMVDU.Green.Atlas_3.4.1_x64-setup.exe` (NSIS) or `SMVDU.Green.Atlas_3.4.1_x64_en-US.msi`
-  * **Windows 32-bit (`x86`):** `SMVDU.Green.Atlas_3.4.1_x86-setup.exe` (NSIS) or `SMVDU.Green.Atlas_3.4.1_x86_en-US.msi`
-  * **Windows ARM64 (Snapdragon):** `SMVDU.Green.Atlas_3.4.1_arm64-setup.exe`
-  * **Linux:** `SMVDU.Green.Atlas_3.4.1_amd64.deb`, `SMVDU.Green.Atlas-3.4.1-1.x86_64.rpm`, `SMVDU.Green.Atlas_3.4.1_amd64.AppImage`
-    * AppImage: run `chmod +x SMVDU.Green.Atlas_3.4.1_amd64.AppImage` once, then double-click. Without the execute bit the file manager does nothing. If it still fails, run it in a terminal to see the error and add `--appimage-extract-and-run` when FUSE (`libfuse2t64`) is missing; on Ubuntu/Debian/Mint the `.deb` (`sudo apt install ./SMVDU.Green.Atlas_3.4.1_amd64.deb`) is the most reliable option.
+* **Desktop App (`v3.4.2`):** Installers are published on the [GitHub Releases](https://github.com/elukit/GreenAtlas/releases/tag/v3.4.2) page and listed on the in-app **Download App** page:
+  * **Windows 64-bit (`x64` — Intel/AMD):** `SMVDU.Green.Atlas_3.4.2_x64-setup.exe` (NSIS) or `SMVDU.Green.Atlas_3.4.2_x64_en-US.msi`
+  * **Windows 32-bit (`x86`):** `SMVDU.Green.Atlas_3.4.2_x86-setup.exe` (NSIS) or `SMVDU.Green.Atlas_3.4.2_x86_en-US.msi`
+  * **Windows ARM64 (Snapdragon):** `SMVDU.Green.Atlas_3.4.2_arm64-setup.exe`
+  * **Linux:** `SMVDU.Green.Atlas_3.4.2_amd64.deb`, `SMVDU.Green.Atlas-3.4.2-1.x86_64.rpm`, `SMVDU.Green.Atlas_3.4.2_amd64.AppImage`
+    * AppImage: run `chmod +x SMVDU.Green.Atlas_3.4.2_amd64.AppImage` once, then double-click. Without the execute bit the file manager does nothing. If it still fails, run it in a terminal to see the error and add `--appimage-extract-and-run` when FUSE (`libfuse2t64`) is missing; on Ubuntu/Debian/Mint the `.deb` (`sudo apt install ./SMVDU.Green.Atlas_3.4.2_amd64.deb`) is the most reliable option.
     * **Skip the manual steps:** `curl -fsSL https://elukit.github.io/GreenAtlas/install-linux.sh | bash` ([`install-linux.sh`](install-linux.sh)) downloads the right AppImage, sets the execute bit, adds a **SMVDU Green Atlas** menu launcher and falls back to `--appimage-extract-and-run` when FUSE 2 is absent. Add `--uninstall` to remove it again.
 * **In-app updates (desktop):** on launch the app checks the signed update feed; when a newer release exists it shows a download progress bar, verifies the signature, installs the update and relaunches itself.
 
@@ -47,7 +47,7 @@
 * **Frontend:** HTML5, CSS3 (Custom Properties, Light/Dark Theme Engine, Print Media Queries), Vanilla JavaScript (ES6+)
 * **Desktop Wrapper:** [Tauri v2](https://v2.tauri.app/) (Rust backend + Microsoft Edge WebView2 on Windows, WebKitGTK on Linux) with `tauri-plugin-updater`
 * **GIS & Geodesy:** [Leaflet.js](https://leafletjs.com/) (`v1.9.4`), [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster) (`v1.5.3`), [GeographicLib](https://geographiclib.sourceforge.io/) (`v1.52.1`) — all vendored locally in `vendor/`
-* **Offline & Storage:** Service Worker API (`sw.js`, cache `smvdu-green-atlas-v3.4.1` + 900-tile bounded offline map pack refreshed weekly by `js/maps-offline.js`), IndexedDB (`SMVDU_BIO_INDEXED_DB` v5), Web App Manifest (`manifest.json`)
+* **Offline & Storage:** Service Worker API (`sw.js`, cache `smvdu-green-atlas-v3.4.2` + 900-tile bounded offline map pack refreshed weekly by `js/maps-offline.js`), IndexedDB (`SMVDU_BIO_INDEXED_DB` v5), Web App Manifest (`manifest.json`)
 * **Assets:** Self-hosted Inter, Playfair Display and JetBrains Mono (`vendor/fonts/`) and an inline icon font (`css/icons.css`) — no CDN requests
 * **Security:** Enforcing Content Security Policy (CSP), SHA-256 verified dataset sync, minisign-verified desktop updates, HTML output escaping, and spreadsheet formula guards
 
@@ -65,7 +65,7 @@
 ├── safety.html              # Clinical toxicity reference & emergency protocols
 ├── download.html            # Download center for the desktop app
 ├── manifest.json            # PWA web app manifest & shortcuts
-├── sw.js                    # Offline service worker & GIS tile cache (v3.4.1)
+├── sw.js                    # Offline service worker & GIS tile cache (v3.4.2)
 ├── css/
 │   ├── style.css            # Core design tokens, layout, dark mode & navigation
 │   ├── boot.css             # Startup screen and desktop update progress bar

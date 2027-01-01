@@ -185,7 +185,7 @@
 
         if (isDesktopApp) {
             document.documentElement.setAttribute('data-desktop-app', 'true');
-            if (chip) chip.textContent = 'DESKTOP APP · 3.4.0';
+            if (chip) chip.textContent = 'DESKTOP APP · 3.4.2';
             if (bannerTitle) bannerTitle.textContent = 'You are running the SMVDU Green Atlas desktop app';
             if (bannerText) {
                 bannerText.textContent =

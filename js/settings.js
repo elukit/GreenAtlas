@@ -21,7 +21,7 @@
         mapSession: 'smvdu_floris_map_session'
     };
 
-    const VERSION = '3.4.0';
+    const VERSION = '3.4.2';
 
     const THEMES = [
         { id: 'light', label: 'Light', meta: 'Warm herbarium parchment', icon: 'fa-sun' },

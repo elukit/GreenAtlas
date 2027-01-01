@@ -1,6 +1,6 @@
 {
   "name": "smvdu-green-atlas-desktop",
-  "version": "3.4.1",
+  "version": "3.4.2",
   "description": "SMVDU Green Atlas desktop shell (Tauri v2) — wraps the GreenAtlas website for Windows (x64/x86/ARM64) and Linux (deb/rpm/AppImage, x64/arm64)",
   "main": "index.js",
   "scripts": {

@@ -1,6 +1,6 @@
 /**
  * SMVDU Green Atlas — Desktop self-update bar
- * Version: 3.4.0
+ * Version: 3.4.2
  *
  * Runs only inside the packaged Tauri desktop app. On launch it asks the
  * signed update feed whether a newer release exists; if one does, a slim bar
