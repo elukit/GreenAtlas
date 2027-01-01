@@ -16,10 +16,11 @@
 
 * **Web Application (PWA):** [elukit.github.io/GreenAtlas](https://elukit.github.io/GreenAtlas/)
 * **Desktop App (`v3.4.0`):** Installers are published on the [GitHub Releases](https://github.com/elukit/GreenAtlas/releases/tag/v3.4.0) page and listed on the in-app **Download App** page:
-  * **Windows 64-bit (`x64` — Intel/AMD):** `SMVDU Green Atlas_3.4.0_x64-setup.exe` (NSIS) or `SMVDU Green Atlas_3.4.0_x64_en-US.msi`
-  * **Windows 32-bit (`x86`):** `SMVDU Green Atlas_3.4.0_x86-setup.exe` (NSIS) or `SMVDU Green Atlas_3.4.0_x86_en-US.msi`
-  * **Windows ARM64 (Snapdragon):** `SMVDU Green Atlas_3.4.0_arm64-setup.exe`
-  * **Linux:** `SMVDU-Green-Atlas_3.4.0_amd64.deb`, `SMVDU-Green-Atlas-3.4.0-1.x86_64.rpm`, `SMVDU-Green-Atlas_3.4.0_amd64.AppImage`
+  * **Windows 64-bit (`x64` — Intel/AMD):** `SMVDU.Green.Atlas_3.4.0_x64-setup.exe` (NSIS) or `SMVDU.Green.Atlas_3.4.0_x64_en-US.msi`
+  * **Windows 32-bit (`x86`):** `SMVDU.Green.Atlas_3.4.0_x86-setup.exe` (NSIS) or `SMVDU.Green.Atlas_3.4.0_x86_en-US.msi`
+  * **Windows ARM64 (Snapdragon):** `SMVDU.Green.Atlas_3.4.0_arm64-setup.exe`
+  * **Linux:** `SMVDU.Green.Atlas_3.4.0_amd64.deb`, `SMVDU.Green.Atlas-3.4.0-1.x86_64.rpm`, `SMVDU.Green.Atlas_3.4.0_amd64.AppImage`
+    * AppImage: run `chmod +x SMVDU.Green.Atlas_3.4.0_amd64.AppImage` once, then double-click. Without the execute bit the file manager does nothing. If it still fails, run it in a terminal to see the error and add `--appimage-extract-and-run` when FUSE (`libfuse2t64`) is missing; on Ubuntu/Debian/Mint the `.deb` (`sudo apt install ./SMVDU.Green.Atlas_3.4.0_amd64.deb`) is the most reliable option.
 * **In-app updates (desktop):** on launch the app checks the signed update feed; when a newer release exists it shows a download progress bar, verifies the signature, installs the update and relaunches itself.
 
 ---

@@ -176,7 +176,7 @@
                     </div>
                 </div>
                 <ul class="dl-list">
-                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Install with <code>sudo apt install ./SMVDU-Green-Atlas_3.4.0_amd64.deb</code></span></li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Install with <code>sudo apt install ./SMVDU.Green.Atlas_3.4.0_amd64.deb</code></span></li>
                     <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Tested on Ubuntu 22.04 / 24.04, Debian 12 and Linux Mint 22</span></li>
                     <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Depends on <code>libwebkit2gtk-4.1-0</code> and <code>libgtk-3-0</code></span></li>
                 </ul>
@@ -196,7 +196,7 @@
                     </div>
                 </div>
                 <ul class="dl-list">
-                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Install with <code>sudo dnf install ./SMVDU-Green-Atlas-3.4.0-1.x86_64.rpm</code></span></li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Install with <code>sudo dnf install ./SMVDU.Green.Atlas-3.4.0-1.x86_64.rpm</code></span></li>
                     <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Depends on <code>webkit2gtk4.1</code> and <code>gtk3</code></span></li>
                     <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Also installable on openSUSE with <code>zypper</code></span></li>
                 </ul>
@@ -216,9 +216,11 @@
                     </div>
                 </div>
                 <ul class="dl-list">
-                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Mark executable and run: <code>chmod +x SMVDU-Green-Atlas_3.4.0_amd64.AppImage</code></span></li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Mark executable first: <code>chmod +x SMVDU.Green.Atlas_3.4.0_amd64.AppImage</code> &mdash; then double-click it</span></li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Or in the file manager: right-click &rarr; <em>Properties &rarr; Permissions &rarr; Allow executing file as program</em></span></li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Double-click still does nothing? Run <code>./SMVDU.Green.Atlas_3.4.0_amd64.AppImage</code> in a terminal to see the error; if it complains about FUSE use <code>./SMVDU.Green.Atlas_3.4.0_amd64.AppImage --appimage-extract-and-run</code> (or install <code>libfuse2t64</code>)</span></li>
                     <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Works on X11 and Wayland desktops</span></li>
-                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>No root access or package manager required</span></li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>No root access or package manager required &mdash; the <code>.deb</code> above is the most reliable option on Ubuntu / Debian / Mint</span></li>
                 </ul>
                 <div class="dl-btn-row">
                     <a class="btn-action" href="https://github.com/elukit/GreenAtlas/releases/latest" target="_blank" rel="noopener noreferrer">
@@ -248,7 +250,7 @@
                 <div class="dl-step">
                     <span class="dl-step-num">2</span>
                     <h3>Install the app</h3>
-                    <p>On Windows run the <code>.exe</code> or <code>.msi</code> installer. On Ubuntu/Debian install the <code>.deb</code> with <code>apt</code>, or run the AppImage directly.</p>
+                    <p>On Windows run the <code>.exe</code> or <code>.msi</code> installer. On Ubuntu/Debian/Mint install the <code>.deb</code> with <code>apt</code>, or run <code>chmod +x</code> on the AppImage before double-clicking it.</p>
                 </div>
                 <div class="dl-step">
                     <span class="dl-step-num">3</span>

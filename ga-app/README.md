@@ -20,6 +20,32 @@ Linux builds target glibc 2.35 (Ubuntu 22.04+ / Debian 12+ / Linux Mint 21+).
 On Debian/Ubuntu the WebView comes from `libwebkit2gtk-4.1-0` (installed
 automatically by the `.deb`; on Ubuntu 20.04 or older use the `.AppImage`).
 
+## Running the Linux AppImage
+
+Files downloaded from a browser are **not executable**, so double-clicking a
+fresh `SMVDU.Green.Atlas_<version>_amd64.AppImage` does nothing at all (no
+window, no error). Fix it once per download:
+
+```bash
+chmod +x SMVDU.Green.Atlas_3.4.0_amd64.AppImage   # exact name of the file you saved
+./SMVDU.Green.Atlas_3.4.0_amd64.AppImage          # first run from a terminal
+```
+
+In the file manager the same thing is *right-click → Properties → Permissions →
+Allow executing file as program*.
+
+Other causes of a silent no-op, in order of likelihood:
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Nothing happens on double-click, file is not executable | Browser strips the exec bit | `chmod +x <file>.AppImage` |
+| Nothing happens, terminal says `dlopen(): error loading libfuse.so.2` | FUSE 2 missing (Mint/Ubuntu 24.04+ may need it) | `sudo apt install libfuse2t64` **or** run with `--appimage-extract-and-run` |
+| Nothing happens, terminal says `cannot execute binary file` / `No such file` | Wrong architecture (e.g. `arm64` build on x64) | Download `*_amd64.AppImage` |
+| Window opens but stays blank/white on NVIDIA | WebKitGTK DMA-BUF renderer | `WEBKIT_DISABLE_DMABUF_RENDERER=1 ./<file>.AppImage` |
+
+The `.deb` package has none of these failure modes and is the recommended
+install on Ubuntu / Debian / Mint: `sudo apt install ./SMVDU.Green.Atlas_3.4.0_amd64.deb`.
+
 ## Build locally
 
 Run these commands from the **repository root** (the folder that contains

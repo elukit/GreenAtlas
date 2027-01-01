@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 - **Dataset sync on stale PWA caches (`js/data-sync.js`, `sw.js`):** A page that paired the new `js/data-sync.js` with an older cached `js/data.js` failed with *"The local data engine is not available on this page."* Sync now checks that the data engine can apply a dataset **before** downloading anything and, if the page is still running a stale cached engine, tells the user to reload. The service-worker cache revision (`smvdu-green-atlas-v3.4.0-r2`) purges the stale mix.
 - **Online sync actually reaches GitHub:** `data/manifest.json` is published on `raw.githubusercontent.com`, so sync now reads the manifest from the repository (falling back to the bundled copy when offline) instead of always comparing against the bundled manifest.
+- **AppImage "does nothing on double-click" instructions (`download.html`, `ga-app/README.md`):** The install steps named a file that does not exist (`GreenAtlas_3.4.0_amd64.AppImage`), so the copy-pasted `chmod +x` failed with *No such file or directory* and the download stayed non-executable — the AppImage then silently ignores double-clicks. Commands now use the real asset name (`SMVDU.Green.Atlas_3.4.0_amd64.AppImage`) and a troubleshooting table covers the other silent-failure causes (missing FUSE 2 → `--appimage-extract-and-run`, wrong architecture, blank window on NVIDIA → `WEBKIT_DISABLE_DMABUF_RENDERER=1`).
 
 ## [3.4.0] - 2027-01-01
 
