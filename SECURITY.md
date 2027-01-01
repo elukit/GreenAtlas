@@ -31,3 +31,17 @@ If you identify a security vulnerability (such as Cross-Site Scripting, Content 
 - **Initial Response:** Within 48 hours acknowledging receipt of the report.
 - **Triage & Assessment:** Within 5 business days to validate and determine severity.
 - **Resolution:** Critical patches will be committed to `main` and deployed via GitHub Pages as soon as verified.
+
+---
+
+## Known dependency advisories
+
+- **GHSA-wrw7-89jp-8q8g — `glib` < 0.20.0 (moderate, Rust desktop build only).**
+  `glib 0.18.5` is pulled in transitively by the Tauri 2 Linux stack
+  (`gtk 0.18` → `webkit2gtk 2.0` → `wry`); there is no patched 0.18.x release and
+  `gtk 0.18` cannot resolve against `glib 0.20`. The affected API is
+  `VariantStrIter` over untrusted GVariant data, which the desktop shell never
+  feeds from user input — the app only opens local files and its own bundled
+  frontend. The advisory will be cleared as soon as Tauri ships a `gtk 0.20`
+  based release; until then it is an accepted, upstream-blocked risk confined to
+  the desktop build (the web app has no Rust dependencies at all).
