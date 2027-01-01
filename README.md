@@ -45,7 +45,7 @@
 * **Frontend:** HTML5, CSS3 (Custom Properties, Light/Dark Theme Engine, Print Media Queries), Vanilla JavaScript (ES6+)
 * **Desktop Wrapper:** [Tauri v2](https://v2.tauri.app/) (Rust backend + Microsoft Edge WebView2 on Windows, WebKitGTK on Linux) with `tauri-plugin-updater`
 * **GIS & Geodesy:** [Leaflet.js](https://leafletjs.com/) (`v1.9.4`), [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster) (`v1.5.3`), [GeographicLib](https://geographiclib.sourceforge.io/) (`v1.52.1`) — all vendored locally in `vendor/`
-* **Offline & Storage:** Service Worker API (`sw.js`, cache `smvdu-green-atlas-v3.4.0` + 900-tile bounded offline map pack refreshed weekly by `js/maps-offline.js`), IndexedDB (`SMVDU_BIO_INDEXED_DB` v5), Web App Manifest (`manifest.json`)
+* **Offline & Storage:** Service Worker API (`sw.js`, cache `smvdu-green-atlas-v3.4.0-r2` + 900-tile bounded offline map pack refreshed weekly by `js/maps-offline.js`), IndexedDB (`SMVDU_BIO_INDEXED_DB` v5), Web App Manifest (`manifest.json`)
 * **Assets:** Self-hosted Inter, Playfair Display and JetBrains Mono (`vendor/fonts/`) and an inline icon font (`css/icons.css`) — no CDN requests
 * **Security:** Enforcing Content Security Policy (CSP), SHA-256 verified dataset sync, minisign-verified desktop updates, HTML output escaping, and spreadsheet formula guards
 

@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- **Dataset sync on stale PWA caches (`js/data-sync.js`, `sw.js`):** A page that paired the new `js/data-sync.js` with an older cached `js/data.js` failed with *"The local data engine is not available on this page."* Sync now checks that the data engine can apply a dataset **before** downloading anything and, if the page is still running a stale cached engine, tells the user to reload. The service-worker cache revision (`smvdu-green-atlas-v3.4.0-r2`) purges the stale mix.
+- **Online sync actually reaches GitHub:** `data/manifest.json` is published on `raw.githubusercontent.com`, so sync now reads the manifest from the repository (falling back to the bundled copy when offline) instead of always comparing against the bundled manifest.
+
 ## [3.4.0] - 2027-01-01
 
 ### Added

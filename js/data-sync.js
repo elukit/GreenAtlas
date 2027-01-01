@@ -27,11 +27,10 @@
     const REPO_NAME = 'GreenAtlas';
     const BRANCHES = ['main', 'master'];
     const MANIFEST_PATH = 'data/manifest.json';
-    /* The public repository currently publishes the atlas from the site
-       bundle and has no /data directory on GitHub, so probing the raw file
-       would 404 on every page load. Flip this to true once data/manifest.json
-       is committed to the repository. */
-    const REMOTE_MANIFEST_PUBLISHED = false;
+    /* data/manifest.json is committed to the repository and served from
+       raw.githubusercontent.com, so online sync reads it first and falls back
+       to the bundled copy when GitHub is unreachable. */
+    const REMOTE_MANIFEST_PUBLISHED = true;
     const FETCH_TIMEOUT_MS = 15000;
     const AUTO_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
@@ -65,6 +64,23 @@
 
     function dataApi() {
         return window.GreenAtlasData || null;
+    }
+
+    function engineCanApply(api) {
+        return Boolean(api && typeof api.applyDataset === 'function');
+    }
+
+    /* A freshly deployed data-sync.js can be paired with an older cached
+       js/data.js (a page served from a stale service-worker cache), and that
+       engine has no applyDataset(). Reloading picks up the current engine, so
+       say so instead of dead-ending the user. */
+    function engineUnavailableError() {
+        const error = new Error(
+            'This page is still running an older cached copy of the data engine. '
+            + 'Reload the page (Ctrl/Cmd+Shift+R) to finish updating, then sync again'
+        );
+        error.code = 'engine';
+        return error;
     }
 
     function localInfo() {
@@ -420,6 +436,11 @@
             const api = dataApi();
             const checkedAt = new Date().toISOString();
 
+            /* Fail fast: never download a dataset that could not be applied. */
+            if (plan.needsApply && !plan.stale && !engineCanApply(api)) {
+                throw engineUnavailableError();
+            }
+
             const totals = { added: 0, updated: 0, removed: 0, unchanged: 0, kept: 0 };
             const files = [];
 
@@ -439,8 +460,8 @@
 
                     state.phase = 'applying';
                     emit();
-                    if (!api || typeof api.applyDataset !== 'function') {
-                        throw new Error('The local data engine is not available on this page.');
+                    if (!engineCanApply(api)) {
+                        throw engineUnavailableError();
                     }
                     const applied = await api.applyDataset(payload, {
                         version: remote.manifest.datasetVersion,
@@ -509,7 +530,7 @@
                 offline,
                 error: offline
                     ? 'This device is offline. Nothing was changed — the stored dataset is still in use.'
-                    : `Sync failed: ${error.message || 'unknown error'}. The stored dataset was left untouched.`
+                    : `Sync failed: ${String(error.message || 'unknown error').replace(/\.+$/, '')}. The stored dataset was left untouched.`
             };
         }
     }
