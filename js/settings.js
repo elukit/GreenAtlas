@@ -9,7 +9,7 @@
    Stored keys (localStorage, device-local only):
      smvdu_floris_theme     'light' | 'dark'  (absent = follow system)
      smvdu_floris_motion    'reduce' | 'full' (absent = follow system)
-     smvdu_floris_basemap   'atlas' | 'street' | 'topo' | 'satellite'
+     smvdu_floris_basemap   'atlas' | 'street' | 'topo' | 'satellite' | 'terrain'
    ========================================================= */
 (() => {
     'use strict';
@@ -49,7 +49,8 @@
         { id: 'atlas', label: 'Atlas Grid (offline)', meta: 'Self-drawn coordinate grid — no network requests' },
         { id: 'street', label: 'Street Map', meta: 'Esri World Street Map — roads, labels and campus approach' },
         { id: 'topo', label: 'Topographic', meta: 'Esri World Topographic — contours, terrain and relief context' },
-        { id: 'satellite', label: 'Satellite Imagery', meta: 'Esri World Imagery — canopy and terrain context' }
+        { id: 'satellite', label: 'Satellite Imagery', meta: 'Esri World Imagery — canopy and terrain context' },
+        { id: 'terrain', label: 'Terrain Relief', meta: 'Esri World Terrain Base — shaded relief for regional context' }
     ];
 
     // Legacy value from earlier builds (OSM Germany style, now retired).
@@ -262,7 +263,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <p class="settings-note">All basemaps are free and keyless, always shown with full attribution. The Atlas Grid is drawn locally and needs no network, so it works offline and in the desktop app. Street, Topographic and Satellite tiles come from Esri's keyless public tile service — if a server refuses the request, the map switches to the Atlas Grid automatically.</p>
+                            <p class="settings-note">All basemaps are free and keyless, always shown with full attribution. The Atlas Grid is drawn locally and needs no network, so it works offline and in the desktop app. Street, Topographic, Terrain and Satellite tiles come from Esri's keyless public tile service — if a server refuses the request, the map switches to the Atlas Grid automatically.</p>
                         </section>
 
                         <section class="settings-panel" id="settingsPanel-data" role="tabpanel"

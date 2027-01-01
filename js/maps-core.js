@@ -320,6 +320,12 @@ document.addEventListener('DOMContentLoaded', () => {
             ...TILE_CONFIG,
             maxNativeZoom: 17,
             attribution: 'Topographic &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, HERE, OpenStreetMap contributors'
+        }),
+        // Esri's shaded relief base stops at z13, so let Leaflet upscale above it.
+        terrain: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}', {
+            ...TILE_CONFIG,
+            maxNativeZoom: 13,
+            attribution: 'Terrain &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, HERE, OpenStreetMap contributors'
         })
     };
 
