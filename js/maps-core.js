@@ -306,7 +306,9 @@ document.addEventListener('DOMContentLoaded', () => {
         // packaged desktop build can offer them exactly like the website does.
         street: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
             ...TILE_CONFIG,
-            maxNativeZoom: 18,
+            // Esri returns a blank placeholder above z17 over the campus, so cap
+            // native tiles there and let Leaflet upscale instead of blanking out.
+            maxNativeZoom: 17,
             attribution: 'Street map &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, HERE, OpenStreetMap contributors'
         }),
         satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
@@ -316,7 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }),
         topo: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
             ...TILE_CONFIG,
-            maxNativeZoom: 18,
+            maxNativeZoom: 17,
             attribution: 'Topographic &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, HERE, OpenStreetMap contributors'
         })
     };

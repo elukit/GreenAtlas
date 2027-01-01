@@ -262,7 +262,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <p class="settings-note">All basemaps are free and keyless, always shown with full attribution. The Atlas Grid is drawn locally and needs no network, so it works offline and in the desktop app. Street and Topographic tiles are served by OpenStreetMap volunteers for light browser use only — if a server refuses the request, the map switches to the Atlas Grid automatically.</p>
+                            <p class="settings-note">All basemaps are free and keyless, always shown with full attribution. The Atlas Grid is drawn locally and needs no network, so it works offline and in the desktop app. Street, Topographic and Satellite tiles come from Esri's keyless public tile service — if a server refuses the request, the map switches to the Atlas Grid automatically.</p>
                         </section>
 
                         <section class="settings-panel" id="settingsPanel-data" role="tabpanel"
