@@ -18,6 +18,7 @@ _No unreleased changes._
 ### Fixed
 - **Street/Topographic blank tiles past zoom 17 in the packaged app (`js/maps-core.js`):** the shipped v3.4.1 desktop build predates this fix, so both layers now ship with `maxNativeZoom: 17` (Terrain 13) and Leaflet upscales the last real tile instead of showing blank placeholders.
 - **Version alignment:** web pages (`js/main.js`, `js/settings.js`, `js/download.js`), the service-worker cache (`smvdu-green-atlas-v3.4.2-r0`), desktop manifests (`package.json`, `package-lock.json`, `Cargo.toml`, `Cargo.lock`, `tauri.conf.json`) and documentation all report **3.4.2**.
+- **"E: Unsupported file … given on commandline" from `apt` (`download.html`, `README.md`):** the Debian card told users to run `sudo apt install ./SMVDU.Green.Atlas_3.4.2_amd64.deb` without saying the shell must already be in the download folder, so pasting it from `~` fails with apt's misleading *Unsupported file* error (apt prints that whenever the path does not exist). The card now starts with `cd ~/Downloads`, explains the error, and the service-worker cache revision (`smvdu-green-atlas-v3.4.2-r1`) ships the corrected page.
 
 ## [3.4.1] - 2027-01-01
 
