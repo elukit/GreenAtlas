@@ -191,10 +191,9 @@ document.addEventListener('DOMContentLoaded', () => {
      * up a "no data / API key required" overlay. Attribution is always rendered
      * in the map's attribution control.
      *
-     * OpenStreetMap's volunteer tile servers forbid bundled apps and answer
-     * them with HTTP 403 "Access blocked" (osm.wiki/blocked), so the packaged
-     * desktop build never touches them: it opens on the self-drawn offline
-     * Atlas grid below and the OSM-backed options are disabled.
+     * The packaged desktop build opens on the self-drawn offline Atlas grid so
+     * it is useful with no network at all; every other basemap stays selectable
+     * because none of them touch OpenStreetMap's volunteer tile servers.
      */
 
     const IS_DESKTOP_APP = (() => {
@@ -208,8 +207,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     })();
 
-    // Layers served by OpenStreetMap's volunteer infrastructure.
-    const OSM_HOSTED_LAYERS = ['street', 'topo'];
+    // Layers served by OpenStreetMap's volunteer tile servers. None of the
+    // basemaps below use them any more (Esri's keyless tiles are used instead),
+    // so the packaged desktop build can expose every basemap.
+    const OSM_HOSTED_LAYERS = [];
     const OSM_ATTRIBUTION =
         '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors';
 
@@ -300,21 +301,23 @@ document.addEventListener('DOMContentLoaded', () => {
             maxZoom: 20,
             attribution: `${OSM_ATTRIBUTION} (campus boundary, ODbL) · offline field grid`
         }),
-        street: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        // Street and Topographic use Esri's keyless public basemap tiles. They are
+        // free of charge, need no API key and carry no per-application ban, so the
+        // packaged desktop build can offer them exactly like the website does.
+        street: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
             ...TILE_CONFIG,
-            maxNativeZoom: 19,
-            attribution: OSM_ATTRIBUTION
+            maxNativeZoom: 18,
+            attribution: 'Street map &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, HERE, OpenStreetMap contributors'
         }),
         satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
             ...TILE_CONFIG,
             maxNativeZoom: 18,
             attribution: 'Imagery &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, Maxar, Earthstar Geographics'
         }),
-        topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+        topo: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
             ...TILE_CONFIG,
-            subdomains: 'abc',
-            maxNativeZoom: 17,
-            attribution: `${OSM_ATTRIBUTION} · SRTM | style: <a href="https://opentopomap.org/" target="_blank" rel="noopener noreferrer">OpenTopoMap</a> (CC-BY-SA)`
+            maxNativeZoom: 18,
+            attribution: 'Topographic &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, HERE, OpenStreetMap contributors'
         })
     };
 

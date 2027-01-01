@@ -264,9 +264,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // module's first pass, before the field-state helpers further down run.
     const STORAGE_KEY = 'smvdu_floris_map_session';
 
-    // OpenStreetMap's volunteer tile servers do not permit bundled apps, so the
-    // packaged desktop build never requests them (see js/maps-core.js).
-    const OSM_HOSTED_LAYERS = ['street', 'topo'];
+    // No basemap uses OpenStreetMap's volunteer tile servers any more (see
+    // js/maps-core.js), so every provider is available in the desktop app too.
+    const OSM_HOSTED_LAYERS = [];
 
     function isBasemapAvailable(layerId) {
         if (!layerId || !Object.hasOwn(basemaps, layerId)) return false;
@@ -294,7 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!available) {
             btn.disabled = true;
-            btn.title = 'Unavailable in the desktop app: OpenStreetMap volunteer tile servers do not permit bundled apps.';
+            btn.title = 'This basemap is not available in the current build.';
         }
 
         btn.addEventListener('click', () => {

@@ -630,18 +630,21 @@ textarea:focus {
     width: 100%;
     transition:
         background-color 0.28s ease,
-        box-shadow 0.28s ease,
-        backdrop-filter 0.28s ease,
-        -webkit-backdrop-filter 0.28s ease;
+        box-shadow 0.28s ease;
 }
 
+/*
+ * The dock used to run `backdrop-filter: blur(16px)` while sticky. That has
+ * to re-blur the whole row on every scroll frame, which is what made scrolling
+ * feel sluggish (most noticeably in the desktop WebView). The dock colour is
+ * already ~92% opaque, so dropping the blur is visually near-identical and
+ * removes a per-frame full-width blur pass.
+ */
 .home-header.is-scrolled {
     background: var(--header-dock-bg);
     box-shadow:
         0 1px 0 var(--header-dock-border),
         var(--header-dock-shadow);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
 }
 
 .home-nav-container {
@@ -1302,5 +1305,45 @@ body.page-enter {
     }
     .app-update-fill::after {
         animation: none;
+    }
+}
+
+/* =========================================================
+   DESKTOP NOTICE (js/main.js)
+   Transient confirmation for actions the WebView cannot perform
+   itself, e.g. copying a `tel:` number instead of navigating to it.
+   ========================================================= */
+.ga-desktop-notice {
+    position: fixed;
+    left: 50%;
+    bottom: 1.5rem;
+    transform: translate(-50%, 0.75rem);
+    z-index: 4200;
+    max-width: min(520px, calc(100vw - 2rem));
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text-dark);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    text-align: center;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s linear;
+}
+
+.ga-desktop-notice.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ga-desktop-notice {
+        transition: none;
     }
 }

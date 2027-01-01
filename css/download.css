@@ -56,6 +56,36 @@
     letter-spacing: 0.4px;
 }
 
+/* One-command Linux install snippet (AppImage card) */
+.dl-cmd-label {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin: 0 0 0.5rem;
+}
+
+.dl-cmd {
+    margin: 0 0 1rem;
+    padding: 0.7rem 0.85rem;
+    background: var(--bg-hover);
+    border: 1px solid var(--border-color);
+    border-left: 3px solid var(--primary);
+    border-radius: 6px;
+    overflow-x: auto;
+}
+
+.dl-cmd code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.76rem;
+    color: var(--text-dark);
+    white-space: pre;
+    overflow-wrap: normal;
+}
+
+[data-theme="dark"] .dl-cmd code {
+    color: #e6f0e6;
+}
+
 /* --- Platform Card Grid --- */
 .dl-grid {
     display: grid;
@@ -228,6 +258,31 @@
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.72rem;
     color: var(--text-muted);
+}
+
+.dl-asset-cmd {
+    display: block;
+    width: 100%;
+    margin-top: 0.35rem;
+    padding: 0.25rem 0.4rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    line-height: 1.45;
+    text-align: left;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px dashed var(--border-color);
+    border-radius: 5px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.dl-asset-cmd:hover,
+.dl-asset-cmd:focus-visible {
+    color: var(--text-dark);
+    border-color: var(--primary);
+    background: var(--bg-hover);
 }
 
 .dl-asset-row a {

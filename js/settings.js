@@ -29,8 +29,9 @@
         { id: 'system', label: 'System', meta: 'Follow this device', icon: 'fa-circle-half-stroke' }
     ];
 
-    // The packaged desktop build never requests OpenStreetMap's volunteer tiles
-    // (their usage policy forbids bundled apps), so those options are hidden.
+    // The packaged desktop build opens on the offline Atlas grid (it works with
+    // no network) but can still pick every basemap: all of them are keyless
+    // public services that permit bundled applications.
     const IS_DESKTOP_APP = (() => {
         try {
             if (window.__TAURI__ || window.__TAURI_INTERNALS__) return true;
@@ -46,10 +47,10 @@
 
     const BASEMAPS = [
         { id: 'atlas', label: 'Atlas Grid (offline)', meta: 'Self-drawn coordinate grid — no network requests' },
-        { id: 'street', label: 'Street Map', meta: 'OpenStreetMap standard tiles — light browser use only' },
-        { id: 'topo', label: 'Topographic', meta: 'OpenTopoMap contours — terrain and relief context' },
+        { id: 'street', label: 'Street Map', meta: 'Esri World Street Map — roads, labels and campus approach' },
+        { id: 'topo', label: 'Topographic', meta: 'Esri World Topographic — contours, terrain and relief context' },
         { id: 'satellite', label: 'Satellite Imagery', meta: 'Esri World Imagery — canopy and terrain context' }
-    ].filter((item) => !(IS_DESKTOP_APP && (item.id === 'street' || item.id === 'topo')));
+    ];
 
     // Legacy value from earlier builds (OSM Germany style, now retired).
     const BASEMAP_ALIASES = { detailed: 'topo' };

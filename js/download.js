@@ -116,6 +116,27 @@
 
             meta.append(name, size);
 
+            // AppImages downloaded from GitHub lose their executable bit, so a
+            // plain double-click does nothing. Offer the exact one-line fix.
+            if (asset.name.toLowerCase().endsWith('.appimage')) {
+                const cmd = `chmod +x ${asset.name} && ./${asset.name}`;
+                const hint = document.createElement('button');
+                hint.type = 'button';
+                hint.className = 'dl-asset-cmd';
+                hint.textContent = cmd;
+                hint.title = 'Copy this command and run it in the folder where the AppImage was downloaded';
+                hint.addEventListener('click', () => {
+                    const reset = () => { hint.textContent = cmd; };
+                    if (navigator.clipboard?.writeText) {
+                        navigator.clipboard.writeText(cmd).then(() => {
+                            hint.textContent = 'Copied — paste in a terminal';
+                            setTimeout(reset, 2500);
+                        }, reset);
+                    }
+                });
+                meta.append(hint);
+            }
+
             const link = document.createElement('a');
             link.href = asset.browser_download_url;
             link.rel = 'noopener noreferrer';

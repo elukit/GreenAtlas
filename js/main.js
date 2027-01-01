@@ -167,18 +167,44 @@
                 }
             }
 
-            // Hover behavior is only helpful on devices with a real pointer.
+            // Hover behavior is only helpful on devices with a real pointer, and
+            // only once that pointer has actually moved on this page. A fresh
+            // document fires a synthetic `mouseenter` for whatever happens to
+            // sit under the resting cursor, which used to leave the drawer stuck
+            // open after following a link from inside it.
             const supportsHover = window.matchMedia?.('(hover: hover)').matches;
+            let pointerMoved = false;
             function queueClose() {
                 closeTimer = setTimeout(closeDrawer, 180);
             }
 
             if (supportsHover) {
-                menuBtn.addEventListener('mouseenter', openDrawer);
-                navDrawer.addEventListener('mouseenter', openDrawer);
+                window.addEventListener('pointermove', (event) => {
+                    if (event && (event.movementX || event.movementY)) pointerMoved = true;
+                }, { passive: true });
+                const hoverOpen = () => {
+                    if (pointerMoved) openDrawer();
+                };
+                menuBtn.addEventListener('mouseenter', hoverOpen);
+                navDrawer.addEventListener('mouseenter', hoverOpen);
                 menuBtn.addEventListener('mouseleave', queueClose);
                 navDrawer.addEventListener('mouseleave', queueClose);
             }
+
+            // The drawer must never outlive the page it was opened on: close it
+            // when a link inside it is followed, and whenever the document is
+            // hidden, restored from the back/forward cache, or unloaded.
+            navDrawer.querySelectorAll('a[href]').forEach((link) => {
+                link.addEventListener('click', () => {
+                    if (closeTimer) clearTimeout(closeTimer);
+                    closeDrawer();
+                });
+            });
+            window.addEventListener('pagehide', closeDrawer);
+            window.addEventListener('pageshow', closeDrawer);
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) closeDrawer();
+            });
 
             // Manual toggle for click / touch devices
             menuBtn.addEventListener('click', (e) => {
@@ -370,6 +396,33 @@
         return Promise.resolve();
     }
 
+    function showDesktopNotice(message) {
+        let host = document.getElementById('ga-desktop-notice');
+        if (!host) {
+            host = document.createElement('div');
+            host.id = 'ga-desktop-notice';
+            host.className = 'ga-desktop-notice';
+            host.setAttribute('role', 'status');
+            host.setAttribute('aria-live', 'polite');
+            document.body.appendChild(host);
+        }
+        host.textContent = message;
+        host.classList.add('is-visible');
+        clearTimeout(showDesktopNotice.timer);
+        showDesktopNotice.timer = setTimeout(() => host.classList.remove('is-visible'), 5000);
+    }
+
+    function copyToClipboard(text) {
+        try {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
+            }
+        } catch (error) {
+            /* clipboard API unavailable */
+        }
+        return Promise.resolve(false);
+    }
+
     if (isDesktopApp) {
         document.addEventListener(
             'click',
@@ -378,7 +431,30 @@
                 if (!link) return;
 
                 const href = link.getAttribute('href') || '';
-                if (!/^https?:\/\//i.test(href)) return;
+                const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(href);
+                const protocol = scheme ? scheme[1].toLowerCase() : '';
+
+                /* tel: / mailto: cannot be loaded by the WebView — navigating to
+                   them replaces the atlas with a dead "URL can't be shown" page
+                   and the app has to be restarted. Copy the target instead and
+                   tell the user, so the page is never lost. */
+                if (protocol === 'tel' || protocol === 'mailto') {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    const target = href.slice(href.indexOf(':') + 1).split('?')[0];
+                    const value = protocol === 'mailto' ? target : decodeURIComponent(target);
+                    copyToClipboard(value).then((copied) => {
+                        showDesktopNotice(
+                            copied
+                                ? `${protocol === 'tel' ? 'Number' : 'Address'} copied: ${value} — dial or write from your phone.`
+                                : `${protocol === 'tel' ? 'Number' : 'Address'}: ${value}`
+                        );
+                    });
+                    return;
+                }
+
+                if (protocol !== 'http' && protocol !== 'https') return;
 
                 event.preventDefault();
                 event.stopPropagation();
